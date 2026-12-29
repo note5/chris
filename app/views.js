@@ -16,7 +16,7 @@ export const markdown = s => marked.parse(s.replace(/^youtube:([\w-]{11})(?: (\S
 const minutes = body => Math.max(1, Math.round(body.split(/\s+/).length / 220));
 const jsonLd = o => raw(`<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`);
 const xml = s => String(s).replace(/[&<>"']/g, x => `&#${x.charCodeAt(0)};`);
-const me = { '@type': 'Person', name: 'Christopher Bartonjo', url: SITE + '/' };
+const me = { '@type': 'Person', name: 'Christopher Bartonjo', url: SITE + '/', sameAs: ['https://github.com/note5'] };
 
 function page({ title, description, path, image, type = 'website', head = '', noindex = false }, body) {
   return html`<!DOCTYPE html>
@@ -123,6 +123,7 @@ ${posts.length ? html`<section class="band" id="writing">
     <dl>
       <div><dt>Email</dt><dd><a href="mailto:${EMAIL}">${EMAIL}</a></dd></div>
       <div><dt>Phone</dt><dd><a href="tel:+254724517084">+254 724 517 084</a></dd></div>
+      <div><dt>GitHub</dt><dd><a href="https://github.com/note5" rel="me noopener">github.com/note5</a></dd></div>
     </dl>
   </div>
 </section>`);
