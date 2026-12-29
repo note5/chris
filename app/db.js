@@ -14,6 +14,8 @@ export function openDb(file) {
       id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL, subject TEXT NOT NULL, body TEXT NOT NULL,
       created_at TEXT NOT NULL, read_at TEXT, emailed_at TEXT);
     CREATE TABLE IF NOT EXISTS sessions (hash TEXT PRIMARY KEY, expires INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS passkeys (
+      id TEXT PRIMARY KEY, public_key BLOB NOT NULL, counter INTEGER NOT NULL, name TEXT NOT NULL, created_at TEXT NOT NULL, used_at TEXT);
     CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
   `);
   return db;
@@ -21,26 +23,32 @@ export function openDb(file) {
 
 const sha = s => createHash('sha256').update(s).digest('hex');
 
-export function setPassword(db, password) {
-  const salt = randomBytes(16);
-  const value = `${salt.toString('hex')}:${scryptSync(password, salt, 64).toString('hex')}`;
-  db.prepare(`INSERT INTO settings VALUES ('password', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`).run(value);
-  db.exec('DELETE FROM sessions'); // a new password signs everyone out
-}
+const put = (db, key, value) => db.prepare('INSERT INTO settings VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').run(key, value);
+const get = (db, key) => db.prepare('SELECT value FROM settings WHERE key = ?').get(key)?.value;
+const plain = user => user.trim().toLowerCase();
 
-export function checkPassword(db, password) {
-  const row = db.prepare(`SELECT value FROM settings WHERE key = 'password'`).get();
-  if (!row) return false;
-  const [salt, hash] = row.value.split(':').map(x => Buffer.from(x, 'hex'));
-  return timingSafeEqual(scryptSync(password, salt, 64), hash);
-}
-
-// Sets the password only when it differs, so sessions survive a restart. Returns whether it changed.
-export function usePassword(db, password) {
+// Sets the username and password only when they differ, so sessions survive a restart. Returns whether they changed.
+export function useLogin(db, user, password, email = '') {
+  if (!plain(user) || user.includes(':')) throw new Error('ADMIN_USER is missing or has a ":" in it.');
   if (password.length < 12) throw new Error('ADMIN_PASSWORD needs at least 12 characters.');
-  if (checkPassword(db, password)) return false;
-  setPassword(db, password);
+  put(db, 'email', plain(email)); // sign-in codes go here
+  if (checkLogin(db, user, password)) return false;
+  const salt = randomBytes(16);
+  put(db, 'user', plain(user));
+  put(db, 'password', `${salt.toString('hex')}:${scryptSync(password, salt, 64).toString('hex')}`);
+  db.exec('DELETE FROM sessions'); // a new sign-in signs everyone out
   return true;
+}
+
+export const loginEmail = db => get(db, 'email') ?? '';
+
+// `user` can be the username or the email address
+export function checkLogin(db, user, password) {
+  const name = get(db, 'user'), stored = get(db, 'password');
+  if (!name || !stored) return false;
+  const [salt, hash] = stored.split(':').map(x => Buffer.from(x, 'hex'));
+  const right = timingSafeEqual(scryptSync(password, salt, 64), hash); // also done for a wrong name, so the time tells nothing
+  return [name, loginEmail(db)].includes(plain(user) || '-') && right;
 }
 
 export const SESSION_DAYS = 14;

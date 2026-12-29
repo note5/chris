@@ -3,11 +3,12 @@ import { randomBytes } from 'node:crypto';
 import { join } from 'node:path';
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
-import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
+import { getCookie, deleteCookie } from 'hono/cookie';
 import { serveStatic } from '@hono/node-server/serve-static';
 import sharp from 'sharp';
 import * as auth from './db.js';
 import * as view from './views.js';
+import { signIn } from './signin.js';
 import { hasImageData } from './pictures.js';
 
 const now = () => new Date().toISOString();
@@ -17,20 +18,21 @@ const text = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 // At most `max` hits per key in `ms`.
 function limiter(max, ms) {
   const hits = new Map();
-  return key => {
+  return (key, onlyLook = false) => {
     const t = Date.now();
     if (hits.size > 5000) hits.clear();
     const list = (hits.get(key) ?? []).filter(x => t - x < ms);
     if (list.length >= max) return false;
-    hits.set(key, [...list, t]);
+    if (!onlyLook) hits.set(key, [...list, t]);
     return true;
   };
 }
 
-export function createApp({ db, dataDir, adminHosts = [], secureCookie = true, sendMail = null }) {
+export function createApp({ db, dataDir, adminHost = null, secureCookie = true, sendMail = null, sendCode = null }) {
   const images = join(dataDir, 'images');
   mkdirSync(images, { recursive: true });
   const app = new Hono();
+  const hostOf = c => (c.req.header('host') ?? '').replace(/:\d+$/, '').toLowerCase();
   const ip = c => c.req.header('cf-connecting-ip') ?? 'local';
   const published = (extra = '') => db.prepare(`SELECT * FROM posts WHERE published_at <= ? ORDER BY published_at DESC, id DESC ${extra}`).all(now()); // a later date is a scheduled post
   const bySlug = slug => db.prepare('SELECT * FROM posts WHERE slug = ? AND published_at <= ?').get(slug, now());
@@ -84,8 +86,9 @@ export function createApp({ db, dataDir, adminHosts = [], secureCookie = true, s
 
   // ----- admin: only on the allowed host names, everything else sees a 404 -----
   const adminOnly = async (c, next) => {
-    const host = (c.req.header('host') ?? '').replace(/:\d+$/, '');
-    if (!adminHosts.includes(host)) return c.notFound();
+    const host = hostOf(c);
+    if (![adminHost, 'localhost', '127.0.0.1'].includes(host)) return c.notFound();
+    c.header('X-Robots-Tag', 'noindex');
     const origin = c.req.header('origin');
     if (c.req.method !== 'GET' && origin && new URL(origin).host !== c.req.header('host')) return c.json({ error: 'Wrong origin' }, 403);
     c.header('Cache-Control', 'no-store');
@@ -95,17 +98,12 @@ export function createApp({ db, dataDir, adminHosts = [], secureCookie = true, s
   app.use('/admin/*', adminOnly);
   app.use('/api/admin/*', adminOnly);
 
-  const tries = limiter(5, 15 * 6e4), allTries = limiter(50, 36e5);
-  app.post('/api/admin/login', bodyLimit({ maxSize: 4096 }), async c => {
-    if (!tries(ip(c)) || !allTries('all')) return c.json({ error: 'Too many tries. Wait 15 minutes.' }, 429);
-    const { password } = await c.req.json().catch(() => ({}));
-    if (typeof password !== 'string' || !auth.checkPassword(db, password)) return c.json({ error: 'Wrong password' }, 401);
-    setCookie(c, 'admin', auth.newSession(db), { httpOnly: true, secure: secureCookie, sameSite: 'Strict', path: '/', maxAge: auth.SESSION_DAYS * 86400 });
-    return c.json({ ok: true });
-  });
+  const { open, mine } = signIn({ db, adminHost, hostOf, ip, limiter, sendCode, secureCookie });
+  app.route('/api/admin', open);
 
   const admin = new Hono();
   admin.use(async (c, next) => auth.validSession(db, getCookie(c, 'admin')) ? next() : c.json({ error: 'Sign in' }, 401));
+  admin.route('/', mine);
   admin.post('/logout', c => { auth.endSession(db, getCookie(c, 'admin')); deleteCookie(c, 'admin', { path: '/' }); return c.json({ ok: true }); });
   admin.get('/status', c => c.json({ email: !!sendMail, unread: db.prepare('SELECT count(*) n FROM messages WHERE read_at IS NULL').get().n }));
 

@@ -10,7 +10,7 @@ export async function api(method, path, body) {
   }).catch(() => null);
   const data = await r?.json().catch(() => null);
   if (r?.ok) return data;
-  if (r?.status === 401 && path !== '/login') signedIn.value = false;
+  if (r?.status === 401 && !/^\/(login|passkey\/)/.test(path)) signedIn.value = false;
   else Notify.create({ type: 'negative', message: data?.error ?? 'The server did not answer. Nothing was saved.' });
   throw new Error(data?.error ?? 'request failed');
 }

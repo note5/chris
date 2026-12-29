@@ -9,25 +9,21 @@ Live at https://ccb-technologies.co.ke.
 
 ## Write a post
 
-1. `ssh -N -L 8200:127.0.0.1:8200 "$(cat .deploy-host)"`
-2. Go to http://localhost:8200/admin. The password is `ADMIN_PASSWORD` in `.env` in this folder.
+Go to https://ccb-technologies.co.ke/admin. Sign in with `ADMIN_USER` (or `ADMIN_EMAIL`) and `ADMIN_PASSWORD` from `.env` in this folder, then the code sent to `ADMIN_EMAIL`.
+Or add a passkey on the Passkeys page once, and sign in with Touch ID, Face ID or the device PIN alone.
+If email or that address is down: `ssh -N -L 8200:127.0.0.1:8200 "$(cat .deploy-host)"`, then http://localhost:8200/admin, where the password alone is enough.
 
 Drag, paste or upload pictures anywhere in the text, also in the middle of a sentence. Several next to each other become a row. Click one to place it (full, wide, left or right with text beside it, in the sentence) and to add a caption.
 The files go to the server and the post only holds links. The Images page shows which post uses each one.
 
 Posts are stored as Markdown. A picture is `![description](/images/x.webp "caption"){right small}` and a video is `youtube:VIDEO_ID` on its own line.
 
-The admin page answers 404 on the public address. To change the password (12 characters or more), edit `.env` and run `bash deploy/deploy.sh`. `.env` is not in git. Put the value in single quotes if it has `#` or spaces.
+`/admin` is https only, up to the server. To change the username or the password (12 characters or more), edit `.env` and run `bash deploy/deploy.sh`. `.env` is not in git. Put the value in single quotes if it has `#` or spaces.
 
 ## Contact messages
 
-They are always saved and shown in the admin page. To also get them by email, add these to `/opt/ccb-site/.env` on the server and run the deploy again:
-
-```
-SMTP_URL=smtps://user:password@host:465
-MAIL_FROM=address the mail server lets you send from
-MAIL_TO=where you want to read them
-```
+They are always saved and shown in the admin page. The server's `/opt/ccb-site/.env` has the email account for sign-in codes
+(`EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USERNAME`, `EMAIL_PASSWORD`, `EMAIL_FROM`). Add `MAIL_TO=address` there to get contact messages by email too.
 
 ## Change the site
 
@@ -37,7 +33,18 @@ MAIL_TO=where you want to read them
 
 ## API
 
-`GET /api/posts` and `GET /api/posts/<address>` return the published posts as JSON. The rest is under `/api/admin/` and needs a sign-in.
+`GET /api/posts` and `GET /api/posts/<address>` return the published posts as JSON, for anyone.
+
+The editor's API is under `/api/admin/` and needs its sign-in:
+
+| | |
+|---|---|
+| `GET posts` | all posts, drafts too |
+| `POST posts`, `PUT posts/<id>` | JSON with `title`, `slug`, `summary`, `body` (Markdown), `cover`, `published`, `publish_at`. PUT replaces the whole post, so send every field. |
+| `GET images`, `POST images` | list, or upload one as form field `file`; the answer has its `url` |
+| `POST preview` | JSON with `body`, returns the HTML |
+
+Upload the pictures first, then put their `url` in the text.
 
 ## Visitor counts (Umami)
 

@@ -5,10 +5,10 @@ import { site } from './helper.js';
 
 const PUBLIC = 'ccb-technologies.co.ke';
 
-test('admin does not exist on the public host name', async () => {
+test('admin does not exist on other host names', async () => {
   const s = site(), cookie = await s.login();
-  for (const [m, p] of [['GET', '/admin'], ['GET', '/admin/'], ['GET', '/admin/index.html'], ['GET', '//admin/index.html'], ['GET', '/%61dmin/index.html'], ['GET', '/api/admin/posts'], ['POST', '/api/admin/login']])
-    assert.equal((await s.call(m, p, { host: PUBLIC, cookie })).status, 404, `${m} ${p}`);
+  for (const [m, p] of [['GET', '/admin'], ['GET', '/admin/'], ['GET', '/admin/index.html'], ['GET', '//admin/index.html'], ['GET', '/%61dmin/index.html'], ['GET', '/api/admin/posts'], ['POST', '/api/admin/login'], ['POST', '/api/admin/passkey/options']])
+    assert.equal((await s.call(m, p, { host: 'other.example', cookie })).status, 404, `${m} ${p}`);
 });
 
 test('the API needs a session, and signing out ends it', async () => {
@@ -23,11 +23,11 @@ test('the API needs a session, and signing out ends it', async () => {
 
 test('the session cookie is locked down and guessing is limited', async () => {
   const s = site();
-  const r = await s.call('POST', '/api/admin/login', { json: { password: 'correct horse battery' } });
+  const r = await s.call('POST', '/api/admin/login', { json: { user: 'Chris', password: 'correct horse battery' } });
   for (const x of [/HttpOnly/i, /Secure/i, /SameSite=Strict/i]) assert.match(r.headers.get('set-cookie'), x);
   const codes = [];
-  for (let i = 0; i < 6; i++) codes.push((await s.call('POST', '/api/admin/login', { json: { password: 'no' } })).status);
-  assert.deepEqual(codes, [401, 401, 401, 401, 429, 429]);
+  for (let i = 0; i < 6; i++) codes.push((await s.call('POST', '/api/admin/login', { json: { user: 'chris', password: 'no' } })).status);
+  assert.deepEqual(codes, [401, 401, 401, 401, 401, 429]);
 });
 
 test('requests from another site are refused', async () => {
@@ -62,13 +62,53 @@ test('only the public pages can be framed by a local dashboard', async () => {
   for (const p of ['/admin', '/api/admin/posts']) assert.match(await csp(p), /frame-ancestors 'self'$/);
 });
 
-test('the password from .env replaces the old one, and sessions survive when it is the same', async () => {
-  const { usePassword, checkPassword } = await import('../app/db.js');
+test('the sign-in from .env replaces the old one, and sessions survive when it is the same', async () => {
+  const { useLogin, checkLogin } = await import('../app/db.js');
   const s = site(), cookie = await s.login(), status = async () => (await s.call('GET', '/api/admin/posts', { cookie })).status;
-  assert.equal(usePassword(s.db, 'correct horse battery'), false);
+  assert.equal(useLogin(s.db, 'chris', 'correct horse battery'), false);
   assert.equal(await status(), 200);
-  assert.equal(usePassword(s.db, 'another long password'), true);
+  assert.equal(useLogin(s.db, 'chris', 'another long password'), true);
   assert.equal(await status(), 401);
-  assert.deepEqual([checkPassword(s.db, 'another long password'), checkPassword(s.db, 'correct horse battery')], [true, false]);
-  assert.throws(() => usePassword(s.db, 'short'));
+  assert.deepEqual([['chris', 'another long password'], ['chris', 'correct horse battery'], ['admin', 'another long password'], ['', '']].map(x => checkLogin(s.db, ...x)), [true, false, false, false]);
+  assert.throws(() => useLogin(s.db, 'chris', 'short'));
+});
+
+test('on the public address the password alone is not enough: a code goes to the email address', async () => {
+  const mails = [], s = site({ sendCode: async (to, code) => { mails.push([to, code]); } }), json = { user: 'me@example.com', password: 'correct horse battery' };
+  const post = (p, json) => s.call('POST', '/api/admin' + p, { host: PUBLIC, json, 'cf-connecting-ip': '203.0.113.9' });
+  assert.equal((await post('/login', { ...json, password: 'x' })).status, 401);
+  assert.equal(mails.length, 0);
+  let r = await post('/login', json);
+  assert.equal(r.headers.get('set-cookie'), null);
+  const first = await r.json();
+  assert.deepEqual([mails[0][0], /^\d{6}$/.test(mails[0][1]), first.to, JSON.stringify(first).includes(mails[0][1])], ['me@example.com', true, 'm***@example.com', false]);
+  const { pending } = await (await post('/login', json)).json();
+  assert.equal((await post('/login/code', { pending: first.pending, code: mails[0][1] })).status, 400); // replaced by the newer one
+  assert.equal((await post('/login/code', { pending, code: mails[1][1] === '000000' ? '1' : '000000' })).status, 401);
+  r = await post('/login/code', { pending, code: mails[1][1] });
+  const cookie = r.headers.get('set-cookie').split(';')[0];
+  assert.equal((await s.call('GET', '/api/admin/posts', { host: PUBLIC, cookie })).status, 200);
+  assert.equal((await post('/login/code', { pending, code: mails[1][1] })).status, 400); // works once
+  for (let i = 0; i < 3; i++) await post('/login/code', { pending: (await (await post('/login', json)).json()).pending, code: 'x' });
+  assert.equal((await post('/login', json)).status, 429);
+  const down = site({ sendCode: async () => { throw new Error('down'); } });
+  assert.equal((await down.call('POST', '/api/admin/login', { host: PUBLIC, json })).status, 502);
+  assert.equal((await site().call('POST', '/api/admin/login', { host: PUBLIC, json })).status, 503);
+});
+
+test('passkeys can only be added after signing in, and made-up ones are refused', async () => {
+  const s = site(), go = (p, o) => s.call('POST', '/api/admin' + p, { host: PUBLIC, json: {}, ...o });
+  assert.equal((await go('/passkeys/options')).status, 401);
+  const { id, options } = await (await go('/passkey/options')).json();
+  assert.deepEqual([options.rpId, options.userVerification], [PUBLIC, 'required']);
+  assert.equal((await go('/passkey/login', { json: { id, response: { id: 'x' } } })).status, 401);
+  assert.equal((await go('/passkey/login', { json: { id, response: { id: 'x' } } })).status, 400); // a challenge works once
+});
+
+test('a big picture can still be uploaded', async () => {
+  const s = site(), cookie = await s.login(), form = new FormData();
+  const data = await sharp({ create: { width: 700, height: 700, channels: 3, background: '#888', noise: { type: 'gaussian', mean: 128, sigma: 60 } } }).png().toBuffer();
+  form.append('file', new File([data], 'big.png'));
+  assert.ok(data.length > 100000);
+  assert.equal((await s.call('POST', '/api/admin/images', { cookie, form })).status, 200);
 });

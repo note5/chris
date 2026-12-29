@@ -18,11 +18,28 @@ services:
       traefik.http.middlewares.ccb-www.redirectregex.regex: "^https?://www\\.ccb-technologies\\.co\\.ke/(.*)"
       traefik.http.middlewares.ccb-www.redirectregex.replacement: "https://ccb-technologies.co.ke/$${1}"
       traefik.http.middlewares.ccb-www.redirectregex.permanent: "true"
+      # https from Cloudflare (this host is on "Full (strict)" there), with a Let's Encrypt certificate
+      traefik.http.routers.ccb-site-tls.rule: Host(`ccb-technologies.co.ke`)
+      traefik.http.routers.ccb-site-tls.entrypoints: websecure
+      traefik.http.routers.ccb-site-tls.service: ccb-site
+      traefik.http.routers.ccb-site-tls.middlewares: cloudflare-only@file
+      traefik.http.routers.ccb-site-tls.tls.certresolver: le
+      traefik.http.routers.ccb-www-tls.rule: Host(`www.ccb-technologies.co.ke`)
+      traefik.http.routers.ccb-www-tls.entrypoints: websecure
+      traefik.http.routers.ccb-www-tls.service: ccb-site
+      traefik.http.routers.ccb-www-tls.middlewares: cloudflare-only@file,ccb-www
+      traefik.http.routers.ccb-www-tls.tls.certresolver: le
+      # the editor: https only
+      traefik.http.routers.ccb-admin.rule: Host(`ccb-technologies.co.ke`) && (PathPrefix(`/admin`) || PathPrefix(`/api/admin`))
+      traefik.http.routers.ccb-admin.entrypoints: web
+      traefik.http.routers.ccb-admin.service: ccb-site
+      traefik.http.routers.ccb-admin.middlewares: ccb-https
+      traefik.http.middlewares.ccb-https.redirectscheme.scheme: https
       traefik.http.services.ccb-site.loadbalancer.server.port: "80"
     logging: {driver: json-file, options: {max-size: 10m, max-file: "3"}}
 
   # The website: pages, blog, images, contact messages and the admin page (Node + SQLite).
-  # The admin page answers on the server's 127.0.0.1:8200 only (README.md).
+  # The editor answers on ccb-technologies.co.ke/admin and on the server's 127.0.0.1:8200, nowhere else.
   app:
     build: {context: .}
     image: ccb-app
@@ -32,8 +49,12 @@ services:
     mem_limit: 1g   # large GIF uploads are unpacked in memory
     cpu_shares: 256
     environment:   # email is optional: set these in /opt/ccb-site/.env
-      SMTP_URL: ${SMTP_URL:-}
-      MAIL_FROM: ${MAIL_FROM:-}
+      ADMIN_HOST: ccb-technologies.co.ke
+      EMAIL_HOST: ${EMAIL_HOST:-}
+      EMAIL_PORT: ${EMAIL_PORT:-}
+      EMAIL_USERNAME: ${EMAIL_USERNAME:-}
+      EMAIL_PASSWORD: ${EMAIL_PASSWORD:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
       MAIL_TO: ${MAIL_TO:-}
     ports: ["127.0.0.1:8200:8000"]
     volumes: [site-data:/data]

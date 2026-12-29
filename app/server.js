@@ -2,28 +2,32 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { serve } from '@hono/node-server';
 import nodemailer from 'nodemailer';
-import { openDb, usePassword } from './db.js';
+import { openDb, useLogin } from './db.js';
 import { createApp } from './app.js';
 
 const env = process.env, dataDir = env.DATA_DIR ?? './data', dev = !!env.DEV;
 mkdirSync(dataDir, { recursive: true });
 
-// Contact messages are always saved. With SMTP_URL set they are also emailed to MAIL_TO.
-let sendMail = null;
-if (env.SMTP_URL && env.MAIL_TO && env.MAIL_FROM) {
-  const smtp = nodemailer.createTransport(env.SMTP_URL);
-  sendMail = m => smtp.sendMail({
-    from: env.MAIL_FROM, to: env.MAIL_TO, replyTo: { name: m.name, address: m.email },
+// Email is for sign-in codes. Contact messages are always saved; with MAIL_TO set they are emailed too.
+let sendMail = null, sendCode = null;
+if (env.EMAIL_HOST && env.EMAIL_USERNAME && env.EMAIL_PASSWORD) {
+  const port = Number(env.EMAIL_PORT || 587), from = env.EMAIL_FROM || env.EMAIL_USERNAME;
+  const smtp = nodemailer.createTransport({ host: env.EMAIL_HOST, port, secure: port === 465, requireTLS: port !== 465, connectionTimeout: 15000, socketTimeout: 20000,
+    auth: { user: env.EMAIL_USERNAME, pass: env.EMAIL_PASSWORD } });
+  sendCode = (to, code) => smtp.sendMail({ from, to, subject: `Sign-in code ${code}`,
+    text: `Your sign-in code is ${code}\n\nIt works once and for 10 minutes.\nIf you didn't just try to sign in, someone knows your password: change it.\n` });
+  if (env.MAIL_TO) sendMail = m => smtp.sendMail({
+    from, to: env.MAIL_TO, replyTo: { name: m.name, address: m.email },
     subject: `Website: ${m.subject || 'message from ' + m.name}`, text: `${m.name} <${m.email}>\n\n${m.body}`,
   });
 }
 
 const db = openDb(join(dataDir, 'site.db'));
-if (env.ADMIN_PASSWORD) usePassword(db, env.ADMIN_PASSWORD);
+if (env.ADMIN_USER && env.ADMIN_PASSWORD) useLogin(db, env.ADMIN_USER, env.ADMIN_PASSWORD, env.ADMIN_EMAIL);
 const app = createApp({
-  db, dataDir, sendMail, secureCookie: !dev,
-  adminHosts: (env.ADMIN_HOSTS ?? 'localhost,127.0.0.1').split(','),
+  db, dataDir, sendMail, sendCode, secureCookie: !dev,
+  adminHost: env.ADMIN_HOST || null, // the public address of the editor; localhost always works too
 });
 const server = serve({ fetch: app.fetch, port: Number(env.PORT ?? 8000), hostname: dev ? '127.0.0.1' : '0.0.0.0' },
-  i => console.log(`listening on ${i.port}, email ${sendMail ? 'on' : 'off'}`));
+  i => console.log(`listening on ${i.port}, email ${sendCode ? 'on' : 'off'}`));
 for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => { server.close(); process.exit(0); });
