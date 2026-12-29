@@ -39,7 +39,7 @@ services:
     volumes: [site-data:/data]
     logging: {driver: json-file, options: {max-size: 10m, max-file: "3"}}
 
-  # Umami web analytics. The site's Caddy passes on only the tracker script and its events (/umami/).
+  # Umami web analytics. The site's Caddy passes on only the tracker, the recorder and what they send (/umami/).
   # The dashboard is on the server's 127.0.0.1:3000 only (README.md). Secrets: /opt/ccb-site/.env.
   # Low cpu_shares: the server's other apps come first.
   umami:

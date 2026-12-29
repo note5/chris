@@ -37,7 +37,7 @@ MAIL_TO=where you want to read them
 
 ## Visitor counts (Umami)
 
-The site passes on only `/umami/script.js` and `/umami/api/send`. To open the dashboard:
+The site passes on only the tracker, the recorder and what they send (`deploy/Caddyfile`). Replays and heatmaps are switched on in the website's settings in Umami; what people type into forms is always masked. To open the dashboard:
 
 1. `ssh -N -L 3000:127.0.0.1:3000 "$(cat .deploy-host)"`
 2. Go to http://localhost:3000. The login is in `/opt/ccb-site/umami-admin.txt` on the server.

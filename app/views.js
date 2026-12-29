@@ -33,6 +33,7 @@ ${noindex ? raw('<meta name="robots" content="noindex">') : html`<link rel="cano
 <link rel="stylesheet" href="/site.css?v=${version}">
 ${head}
 <script src="/umami/script.js" data-website-id="832a273a-007e-4dbe-82bb-af6bedf2be38" data-domains="ccb-technologies.co.ke" data-performance="true" defer></script>
+<script src="/umami/recorder.js" data-website-id="832a273a-007e-4dbe-82bb-af6bedf2be38" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
