@@ -50,3 +50,20 @@ test('files outside the site folder are not served', async () => {
   const s = site();
   for (const p of ['/../app.js', '/%2e%2e/app.js', '/..%2fdb.js', '/images/..%2fsite.db', '/images/site.db', '/nothing']) assert.equal((await s.call('GET', p)).status, 404, p);
 });
+
+test('a scheduled post appears only when its time comes', async () => {
+  const s = site(), cookie = await s.login(), later = new Date(Date.now() + 36e5).toISOString();
+  const seen = async () => (await Promise.all(['/', '/blog', '/feed.xml', '/sitemap.xml', '/api/posts'].map(async p => (await s.call('GET', p)).text()))).map(t => t.includes('later-post'));
+  const p = await (await s.call('POST', '/api/admin/posts', { cookie, json: { title: 'Later post', body: 'youtube:vkJLxh5Ul0A', published: true, publish_at: later } })).json();
+  assert.equal(p.published_at, later);
+  assert.deepEqual(await seen(), Array(5).fill(false));
+  assert.equal((await s.call('GET', '/blog/later-post')).status, 404);
+  assert.equal((await s.call('GET', '/api/posts/later-post')).status, 404);
+  const same = await (await s.call('PUT', '/api/admin/posts/' + p.id, { cookie, json: { ...p, published: true } })).json();
+  assert.equal(same.published_at, later); // editing keeps the time
+  s.db.prepare('UPDATE posts SET published_at = ?').run(new Date(Date.now() - 1000).toISOString());
+  assert.deepEqual(await seen(), Array(5).fill(true));
+  const r = await s.call('GET', '/blog/later-post');
+  assert.match(await r.text(), /youtube-nocookie\.com\/embed\/vkJLxh5Ul0A"/);
+  assert.match(r.headers.get('content-security-policy'), /frame-src https:\/\/www\.youtube-nocookie\.com/);
+});

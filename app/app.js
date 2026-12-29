@@ -31,14 +31,14 @@ export function createApp({ db, dataDir, adminHosts = [], secureCookie = true, s
   mkdirSync(images, { recursive: true });
   const app = new Hono();
   const ip = c => c.req.header('cf-connecting-ip') ?? 'local';
-  const published = (extra = '') => db.prepare(`SELECT * FROM posts WHERE published_at IS NOT NULL ORDER BY published_at DESC, id DESC ${extra}`).all();
-  const bySlug = slug => db.prepare('SELECT * FROM posts WHERE slug = ? AND published_at IS NOT NULL').get(slug);
+  const published = (extra = '') => db.prepare(`SELECT * FROM posts WHERE published_at <= ? ORDER BY published_at DESC, id DESC ${extra}`).all(now()); // a later date is a scheduled post
+  const bySlug = slug => db.prepare('SELECT * FROM posts WHERE slug = ? AND published_at <= ?').get(slug, now());
 
   app.use(async (c, next) => {
     await next();
     // Umami's heatmaps show the page in a frame; its dashboard is only ever opened through a tunnel on localhost.
     const frames = /admin/i.test(c.req.path) ? "'self'" : "'self' http://127.0.0.1:* http://localhost:*";
-    c.header('Content-Security-Policy', "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors " + frames);
+    c.header('Content-Security-Policy', "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors " + frames);
     c.header('X-Content-Type-Options', 'nosniff');
     c.header('Referrer-Policy', 'strict-origin-when-cross-origin');
     if (!c.res.headers.has('Cache-Control')) c.header('Cache-Control', 'no-cache');
@@ -113,14 +113,15 @@ export function createApp({ db, dataDir, adminHosts = [], secureCookie = true, s
     const b = await c.req.json().catch(() => ({}));
     const title = text(b.title, 200);
     return { title, slug: slugify(text(b.slug, 200) || title), summary: text(b.summary, 400), body: typeof b.body === 'string' ? b.body.slice(0, 500000) : '',
-      cover: /^\/images\/[\w-]+\.webp$/.test(b.cover ?? '') ? b.cover : null, published: !!b.published };
+      cover: /^\/images\/[\w-]+\.webp$/.test(b.cover ?? '') ? b.cover : null, published: !!b.published,
+      at: Number.isNaN(Date.parse(b.publish_at ?? '')) ? null : new Date(b.publish_at).toISOString() };
   };
   const save = (c, p, id) => {
     if (!p.title || !p.slug) return c.json({ error: 'A post needs a title.' }, 400);
     if (db.prepare('SELECT 1 FROM posts WHERE slug = ? AND id <> ?').get(p.slug, id ?? 0)) return c.json({ error: 'Another post already uses that address.' }, 409);
     const t = now(), old = id && db.prepare('SELECT * FROM posts WHERE id = ?').get(id);
     if (id && !old) return c.json({ error: 'Not found' }, 404);
-    const at = p.published ? (old?.published_at ?? t) : null; // the first publish sets the date
+    const at = p.published ? (p.at ?? old?.published_at ?? t) : null; // the first publish sets the date, unless one was chosen
     if (old) db.prepare('UPDATE posts SET slug=?, title=?, summary=?, body=?, cover=?, published_at=?, updated_at=? WHERE id=?').run(p.slug, p.title, p.summary, p.body, p.cover, at, t, id);
     else id = db.prepare('INSERT INTO posts (slug, title, summary, body, cover, published_at, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?)').run(p.slug, p.title, p.summary, p.body, p.cover, at, t, t).lastInsertRowid;
     return c.json(db.prepare('SELECT * FROM posts WHERE id = ?').get(id));
