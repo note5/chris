@@ -4,3 +4,4 @@ data
 .git
 .deploy-host
 public
+.env

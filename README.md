@@ -10,15 +10,14 @@ Live at https://ccb-technologies.co.ke.
 ## Write a post
 
 1. `ssh -N -L 8200:127.0.0.1:8200 "$(cat .deploy-host)"`
-2. Go to http://localhost:8200/admin. The first password is in `/opt/ccb-site/admin-password.txt` on the server.
+2. Go to http://localhost:8200/admin. The password is `ADMIN_PASSWORD` in `.env` in this folder.
 
 Drag, paste or upload pictures anywhere in the text, also in the middle of a sentence. Several next to each other become a row. Click one to place it (full, wide, left or right with text beside it, in the sentence) and to add a caption.
 The files go to the server and the post only holds links. The Images page shows which post uses each one.
 
 Posts are stored as Markdown. A picture is `![description](/images/x.webp "caption"){right small}` and a video is `youtube:VIDEO_ID` on its own line.
 
-The admin page answers 404 on the public address. To set a new password (12 characters or more), on the server:
-`docker exec -i ccb-app node app/set-password.js < file-with-the-password`
+The admin page answers 404 on the public address. To change the password (12 characters or more), edit `.env` and run `bash deploy/deploy.sh`. `.env` is not in git. Put the value in single quotes if it has `#` or spaces.
 
 ## Contact messages
 

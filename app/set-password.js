@@ -1,9 +1,9 @@
-// Sets the admin password from standard input: node app/set-password.js < file
+// Sets the admin password from standard input. deploy/deploy.sh sends ADMIN_PASSWORD from .env here.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { openDb, setPassword } from './db.js';
+import { openDb, usePassword } from './db.js';
 
-const password = readFileSync(0, 'utf8').trim();
-if (password.length < 12) { console.error('Use at least 12 characters.'); process.exit(1); }
-setPassword(openDb(join(process.env.DATA_DIR ?? './data', 'site.db')), password);
-console.log('Password set. Everyone is signed out.');
+try {
+  const changed = usePassword(openDb(join(process.env.DATA_DIR ?? './data', 'site.db')), readFileSync(0, 'utf8').trim());
+  console.log(changed ? 'Admin password changed. Everyone is signed out.' : 'Admin password unchanged.');
+} catch (e) { console.error(e.message); process.exit(1); }

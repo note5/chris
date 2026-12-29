@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "DEV=1 DATA_DIR=./data PORT=8940 node --watch app/server.js",
+    "dev": "DEV=1 DATA_DIR=./data PORT=8940 node --env-file-if-exists=.env --watch app/server.js",
     "test": "node --test",
     "admin": "vite build admin/ -c admin/vite.config.js"
   },

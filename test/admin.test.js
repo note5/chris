@@ -61,3 +61,14 @@ test('only the public pages can be framed by a local dashboard', async () => {
   assert.match(await csp('/'), /frame-ancestors 'self' http:\/\/127/);
   for (const p of ['/admin', '/api/admin/posts']) assert.match(await csp(p), /frame-ancestors 'self'$/);
 });
+
+test('the password from .env replaces the old one, and sessions survive when it is the same', async () => {
+  const { usePassword, checkPassword } = await import('../app/db.js');
+  const s = site(), cookie = await s.login(), status = async () => (await s.call('GET', '/api/admin/posts', { cookie })).status;
+  assert.equal(usePassword(s.db, 'correct horse battery'), false);
+  assert.equal(await status(), 200);
+  assert.equal(usePassword(s.db, 'another long password'), true);
+  assert.equal(await status(), 401);
+  assert.deepEqual([checkPassword(s.db, 'another long password'), checkPassword(s.db, 'correct horse battery')], [true, false]);
+  assert.throws(() => usePassword(s.db, 'short'));
+});

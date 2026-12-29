@@ -2,7 +2,7 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { serve } from '@hono/node-server';
 import nodemailer from 'nodemailer';
-import { openDb } from './db.js';
+import { openDb, usePassword } from './db.js';
 import { createApp } from './app.js';
 
 const env = process.env, dataDir = env.DATA_DIR ?? './data', dev = !!env.DEV;
@@ -18,8 +18,10 @@ if (env.SMTP_URL && env.MAIL_TO && env.MAIL_FROM) {
   });
 }
 
+const db = openDb(join(dataDir, 'site.db'));
+if (env.ADMIN_PASSWORD) usePassword(db, env.ADMIN_PASSWORD);
 const app = createApp({
-  db: openDb(join(dataDir, 'site.db')), dataDir, sendMail, secureCookie: !dev,
+  db, dataDir, sendMail, secureCookie: !dev,
   adminHosts: (env.ADMIN_HOSTS ?? 'localhost,127.0.0.1').split(','),
 });
 const server = serve({ fetch: app.fetch, port: Number(env.PORT ?? 8000), hostname: dev ? '127.0.0.1' : '0.0.0.0' },

@@ -35,6 +35,14 @@ export function checkPassword(db, password) {
   return timingSafeEqual(scryptSync(password, salt, 64), hash);
 }
 
+// Sets the password only when it differs, so sessions survive a restart. Returns whether it changed.
+export function usePassword(db, password) {
+  if (password.length < 12) throw new Error('ADMIN_PASSWORD needs at least 12 characters.');
+  if (checkPassword(db, password)) return false;
+  setPassword(db, password);
+  return true;
+}
+
 export const SESSION_DAYS = 14;
 export function newSession(db) {
   const token = randomBytes(32).toString('base64url');
