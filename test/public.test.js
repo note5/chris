@@ -67,3 +67,10 @@ test('a scheduled post appears only when its time comes', async () => {
   assert.match(await r.text(), /youtube-nocookie\.com\/embed\/vkJLxh5Ul0A"/);
   assert.match(r.headers.get('content-security-policy'), /frame-src https:\/\/www\.youtube-nocookie\.com/);
 });
+
+test('a video that is not out yet shows its date and no player', async () => {
+  const { markdown } = await import('../app/views.js');
+  assert.match(markdown('a\n\nyoutube:vkJLxh5Ul0A 2099-01-02T20:00+03:00\n\nb'), /comes out on January 2, 2099/);
+  assert.ok(!markdown('youtube:vkJLxh5Ul0A 2099-01-02T20:00+03:00').includes('iframe'));
+  assert.match(markdown('youtube:vkJLxh5Ul0A 2020-01-02T20:00+03:00'), /iframe/);
+});

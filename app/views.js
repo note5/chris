@@ -8,10 +8,11 @@ const EMAIL = 'christopherbartonjo@gmail.com';
 const mark = raw('<svg class="mark" viewBox="56 22 96 82" aria-hidden="true"><path d="M145 39Q138 29 120 29H78a17.5 17.5 0 0 0 0 35h9M87 64h-9a17.5 17.5 0 0 0 0 35h42q18 0 25-10M99 85V29M99 43h20a10.5 10.5 0 0 1 0 21H99m20 0a10.5 10.5 0 0 1 0 21H99"/></svg>');
 const version = Date.now().toString(36); // new on every start, so a new stylesheet is never served from cache
 
-// A line with only "youtube:VIDEO_ID" becomes the video.
-export const markdown = s => marked.parse(s.replace(/^youtube:([\w-]{11})\s*$/gm, (_, id) =>
-  `\n<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="Video" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>\n`), { gfm: true });
 const date = iso => new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Africa/Nairobi' });
+// A line with only "youtube:VIDEO_ID" becomes the video. With a time after it, the post says when the video is out until then.
+export const markdown = s => marked.parse(s.replace(/^youtube:([\w-]{11})(?: (\S+))?[ \t]*$/gm, (_, id, from) => new Date(from) > new Date()
+  ? `\n*The video for this post comes out on ${date(from)}.*\n`
+  : `\n<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="Video" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>\n`), { gfm: true });
 const minutes = body => Math.max(1, Math.round(body.split(/\s+/).length / 220));
 const jsonLd = o => raw(`<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`);
 const xml = s => String(s).replace(/[&<>"']/g, x => `&#${x.charCodeAt(0)};`);
