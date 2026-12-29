@@ -95,3 +95,8 @@ test('the editor reads and writes back pictures', async () => {
   assert.deepEqual(back, p);
   assert.deepEqual(findPictures('`![c](/c)` ![a](/a)\n\n![b](/b)').map(x => x.url), ['/a', '/b']);
 });
+
+test('the old hosting page leads to the home page and clears the saved copy', async () => {
+  const r = await site().call('GET', '/cgi-sys/defaultwebpage.cgi');
+  assert.deepEqual([r.status, r.headers.get('location'), r.headers.get('clear-site-data')], [302, '/?home', '"cache"']);
+});

@@ -168,6 +168,9 @@ export function createApp({ db, dataDir, adminHosts = [], secureCookie = true, s
   // ----- files -----
   const root = import.meta.dirname;
   const long = (_, c) => { c.header('Cache-Control', 'public, max-age=31536000, immutable'); };
+  // The old hosting's front page sent browsers here, and some still have it saved: drop their saved copy.
+  // The "?" part makes sure the saved front page is not used again.
+  app.get('/cgi-sys/defaultwebpage.cgi', c => { c.header('Clear-Site-Data', '"cache"'); c.header('Cache-Control', 'no-store'); return c.redirect('/?home', 302); });
   app.get('/images/:file{[\\w-]+\\.webp}', serveStatic({ root: dataDir, onFound: long }));
   app.get('/admin', serveStatic({ root: join(root, 'static'), path: 'admin/index.html' }));
   app.get('/admin/*', serveStatic({ root: join(root, 'static') }));
