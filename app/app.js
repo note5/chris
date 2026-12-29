@@ -8,6 +8,7 @@ import { serveStatic } from '@hono/node-server/serve-static';
 import sharp from 'sharp';
 import * as auth from './db.js';
 import * as view from './views.js';
+import { hasImageData } from './pictures.js';
 
 const now = () => new Date().toISOString();
 const slugify = s => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
@@ -117,6 +118,7 @@ export function createApp({ db, dataDir, adminHosts = [], secureCookie = true, s
       at: Number.isNaN(Date.parse(b.publish_at ?? '')) ? null : new Date(b.publish_at).toISOString() };
   };
   const save = (c, p, id) => {
+    if (hasImageData(p.body)) return c.json({ error: 'A picture is pasted into the text itself. Upload it so the post only holds a link.' }, 400);
     if (!p.title || !p.slug) return c.json({ error: 'A post needs a title.' }, 400);
     if (db.prepare('SELECT 1 FROM posts WHERE slug = ? AND id <> ?').get(p.slug, id ?? 0)) return c.json({ error: 'Another post already uses that address.' }, 409);
     const t = now(), old = id && db.prepare('SELECT * FROM posts WHERE id = ?').get(id);
@@ -131,7 +133,11 @@ export function createApp({ db, dataDir, adminHosts = [], secureCookie = true, s
   admin.delete('/posts/:id', c => { db.prepare('DELETE FROM posts WHERE id = ?').run(Number(c.req.param('id'))); return c.json({ ok: true }); });
   admin.post('/preview', bodyLimit({ maxSize: 1e6 }), async c => c.json({ html: view.markdown((await c.req.json()).body ?? '') }));
 
-  admin.get('/images', c => c.json(db.prepare('SELECT * FROM images ORDER BY created_at DESC').all().map(i => ({ ...i, url: `/images/${i.id}.webp` }))));
+  const usedIn = url => db.prepare('SELECT title FROM posts WHERE cover = ? OR instr(body, ?) ORDER BY id').all(url, url);
+  admin.get('/images', c => c.json(db.prepare('SELECT * FROM images ORDER BY created_at DESC').all().map(i => {
+    const url = `/images/${i.id}.webp`;
+    return { ...i, url, used: usedIn(url).map(p => p.title) };
+  })));
   admin.post('/images', bodyLimit({ maxSize: 15e6, onError: c => c.json({ error: 'Images can be up to 15 MB.' }, 413) }), async c => {
     const { file } = await c.req.parseBody();
     if (!(file instanceof File)) return c.json({ error: 'No image' }, 400);
@@ -147,7 +153,7 @@ export function createApp({ db, dataDir, adminHosts = [], secureCookie = true, s
   admin.delete('/images/:id', c => {
     const id = c.req.param('id'), url = `/images/${id}.webp`;
     if (!db.prepare('SELECT 1 FROM images WHERE id = ?').get(id)) return c.json({ error: 'Not found' }, 404);
-    const used = db.prepare('SELECT title FROM posts WHERE cover = ? OR instr(body, ?)').get(url, url);
+    const [used] = usedIn(url);
     if (used) return c.json({ error: `Used in "${used.title}".` }, 409);
     rmSync(join(images, id + '.webp'), { force: true });
     db.prepare('DELETE FROM images WHERE id = ?').run(id);

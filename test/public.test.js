@@ -74,3 +74,24 @@ test('a video that is not out yet shows its date and no player', async () => {
   assert.ok(!markdown('youtube:vkJLxh5Ul0A 2099-01-02T20:00+03:00').includes('iframe'));
   assert.match(markdown('youtube:vkJLxh5Ul0A 2020-01-02T20:00+03:00'), /iframe/);
 });
+
+test('pictures can sit anywhere in a post', async () => {
+  const { markdown } = await import('../app/views.js');
+  const a = '![one](/images/a.webp)', b = '![two](/images/b.webp "It\'s 5\\" <wide>")';
+  assert.match(markdown(a), /^<figure class="pic"><img loading="lazy" src="\/images\/a.webp" alt="one"><\/figure>\s*$/);
+  assert.match(markdown(b), /<figcaption class="cap">It's 5&#34; &#60;wide&#62;<\/figcaption>/);
+  assert.match(markdown(`${a}\n${b}`), /^<div class="pics"><figure.*<\/figure><figure.*<\/figure><\/div>\s*$/);
+  assert.match(markdown(`before ${a}{right small} **after**`), /^<p>before <span class="pic right small">.*<\/span> <strong>after<\/strong><\/p>\s*$/);
+  assert.match(markdown(`before ${a} ${b} after`), /^<p>before <span class="pics"><span.*<\/span> after<\/p>\s*$/);
+  assert.match(markdown(`press ${a}{inline} now`), /<p>press <img loading="lazy" class="inline"/);
+  assert.ok(!markdown('![x](/images/a.webp){right onload=x}').includes('<span class="pic right'));
+  assert.match(markdown('```\n' + a + '\n```'), /<pre><code>!\[one\]/);
+});
+
+test('the editor reads and writes back pictures', async () => {
+  const { findPictures, writePicture } = await import('../app/pictures.js');
+  const p = { alt: 'a [b] \\ c', url: '/images/a.webp', caption: 'say "hi"', look: ['left', 'small'] };
+  const { from, to, ...back } = findPictures('x ' + writePicture(p) + ' y')[0];
+  assert.deepEqual(back, p);
+  assert.deepEqual(findPictures('`![c](/c)` ![a](/a)\n\n![b](/b)').map(x => x.url), ['/a', '/b']);
+});

@@ -58,8 +58,5 @@ onMounted(status);
 
 <style>
 .wrap { max-width: 1240px; margin: 0 auto; }
-.preview img { max-width: 100%; border-radius: 12px; }
-.preview pre { overflow-x: auto; background: #102c45; color: #dcecee; padding: 14px; border-radius: 10px; }
-.preview h2 { font-size: 28px; line-height: 1.2; margin: 1em 0 .4em; } .preview h3 { font-size: 21px; line-height: 1.3; margin: 1em 0 .4em; }
 .body textarea { font: 15px/1.6 ui-monospace, Menlo, monospace; height: 55vh !important; resize: vertical; }
 </style>

@@ -3,6 +3,8 @@ WORKDIR /site
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY admin admin
+COPY app/pictures.js app/
+COPY app/static/prose.css app/static/
 RUN npm run admin
 
 FROM node:24-slim AS deps

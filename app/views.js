@@ -1,5 +1,6 @@
 import { html, raw } from 'hono/html';
-import { marked } from 'marked';
+import { Marked } from 'marked';
+import { beside, pictureAt } from './pictures.js';
 import { roles, projects, skills } from './content.js';
 
 const SITE = 'https://ccb-technologies.co.ke';
@@ -9,10 +10,31 @@ const mark = raw('<svg class="mark" viewBox="56 22 96 82" aria-hidden="true"><pa
 const version = Date.now().toString(36); // new on every start, so a new stylesheet is never served from cache
 
 const date = iso => new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Africa/Nairobi' });
+const esc = s => s.replace(/[&<>"]/g, x => `&#${x.charCodeAt(0)};`);
+const picture = (p, block) => {
+  if (p.look.includes('inline')) return `<img class="inline" src="${esc(p.url)}" alt="${esc(p.alt)}"${p.caption ? ` title="${esc(p.caption)}"` : ''}>`;
+  const [box, note] = block ? ['figure', 'figcaption'] : ['span', 'span']; // a figure cannot be inside a paragraph
+  return `<${box} class="${['pic', ...p.look].join(' ')}"><img src="${esc(p.url)}" alt="${esc(p.alt)}">${p.caption ? `<${note} class="cap">${esc(p.caption)}</${note}>` : ''}</${box}>`;
+};
+const gap = t => t.type === 'br' || (t.type === 'text' && !t.raw.trim());
+const marked = new Marked({ gfm: true, extensions: [{ name: 'pic', level: 'inline', start: s => s.match(/!\[/)?.index,
+  tokenizer(src) { const p = pictureAt(src); return p ? { type: 'pic', ...p } : undefined; }, renderer: p => picture(p, false) }],
+renderer: { paragraph({ tokens }) {
+  const block = tokens.every(t => gap(t) || (t.type === 'pic' && !t.look.includes('inline'))) && tokens.some(t => t.type === 'pic');
+  let out = '';
+  for (let i = 0; i < tokens.length; i++) {
+    const row = [];
+    let end = i;
+    for (let j = i; j < tokens.length && (gap(tokens[j]) || (tokens[j].type === 'pic' && beside(tokens[j]))); j++) if (tokens[j].type === 'pic') { row.push(tokens[j]); end = j; }
+    if (row.length > 1 && tokens[i].type === 'pic') { const box = block ? 'div' : 'span'; out += `<${box} class="pics">${row.map(p => picture({ ...p, look: [] }, block)).join('')}</${box}>`; i = end; }
+    else out += tokens[i].type === 'pic' ? picture(tokens[i], block) : this.parser.parseInline([tokens[i]]);
+  }
+  return block ? out + '\n' : `<p>${out}</p>\n`;
+} } });
 // A line with only "youtube:VIDEO_ID" becomes the video. With a time after it, the post says when the video is out until then.
 export const markdown = s => marked.parse(s.replace(/^youtube:([\w-]{11})(?: (\S+))?[ \t]*$/gm, (_, id, from) => new Date(from) > new Date()
   ? `\n*The video for this post comes out on ${date(from)}.*\n`
-  : `\n<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="Video" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>\n`), { gfm: true }).replace(/<img /g, '<img loading="lazy" ');
+  : `\n<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="Video" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>\n`)).replace(/<img /g, '<img loading="lazy" ');
 const minutes = body => Math.max(1, Math.round(body.split(/\s+/).length / 220));
 const jsonLd = o => raw(`<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`);
 const xml = s => String(s).replace(/[&<>"']/g, x => `&#${x.charCodeAt(0)};`);
@@ -135,8 +157,8 @@ export const blog = posts => page({ title: 'Blog - Christopher Bartonjo', path: 
 
 export const post = p => page({
   title: `${p.title} - Christopher Bartonjo`, path: `/blog/${p.slug}`, description: p.summary, image: p.cover, type: 'article',
-  head: jsonLd({ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: p.summary, datePublished: p.published_at,
-    dateModified: p.updated_at, author: me, mainEntityOfPage: `${SITE}/blog/${p.slug}`, ...(p.cover && { image: SITE + p.cover }) }),
+  head: html`<link rel="stylesheet" href="/prose.css?v=${version}">${jsonLd({ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: p.summary, datePublished: p.published_at,
+    dateModified: p.updated_at, author: me, mainEntityOfPage: `${SITE}/blog/${p.slug}`, ...(p.cover && { image: SITE + p.cover }) })}`,
 }, html`
 <article>
   <header class="title"><h1>${p.title}</h1><p><time datetime="${p.published_at}">${date(p.published_at)}</time>, ${minutes(p.body)} min read</p></header>

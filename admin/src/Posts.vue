@@ -10,32 +10,32 @@
     </q-list>
   </div>
 
-  <div v-else @dragover.prevent @drop.prevent="e => addImages(e.dataTransfer.files)">
+  <div v-else @dragover.prevent @drop.prevent>
     <div class="row items-center q-gutter-sm q-mb-md">
       <q-btn flat no-caps icon="arrow_back" label="Posts" @click="close" />
       <q-space />
       <q-btn v-if="post.id" flat no-caps color="negative" label="Delete" @click="remove" />
-      <q-btn v-if="post.published" flat no-caps label="Unpublish" :disable="busy" @click="save(false)" />
-      <q-btn v-else outline no-caps color="primary" label="Save draft" :disable="busy" @click="save(false)" />
-      <q-btn color="primary" no-caps :label="post.published ? 'Save changes' : 'Publish'" :loading="busy" @click="save(true)" />
+      <q-btn v-if="post.published" flat no-caps label="Unpublish" :disable="busy || !!uploading" @click="save(false)" />
+      <q-btn v-else outline no-caps color="primary" label="Save draft" :disable="busy || !!uploading" @click="save(false)" />
+      <q-btn color="primary" no-caps :label="post.published ? 'Save changes' : 'Publish'" :loading="busy" :disable="!!uploading" @click="save(true)" />
     </div>
-    <div class="row q-col-gutter-md">
-      <div class="col-12 col-md-6 q-gutter-y-md">
-        <q-input v-model="post.title" outlined label="Title" maxlength="200" />
-        <q-input v-model="post.slug" outlined label="Address" prefix="/blog/" hint="Leave empty to make it from the title" />
-        <q-input v-model="post.when" outlined stack-label type="datetime-local" label="Publish at (your time)" hint="Leave empty to publish right away. A later time schedules the post." />
-        <q-input v-model="post.summary" outlined autogrow label="Summary" counter maxlength="160" hint="Shown in lists, Google and link previews" />
-        <div class="row items-center q-gutter-sm">
-          <img v-if="post.cover" :src="post.cover" alt="Cover" height="60" class="rounded-borders">
-          <q-btn outline no-caps color="primary" icon="image" :label="post.cover ? 'Change cover' : 'Add cover'" @click="pick(true)" />
-          <q-btn v-if="post.cover" flat no-caps label="Remove cover" @click="post.cover = null" />
-          <q-btn outline no-caps color="primary" icon="add_photo_alternate" label="Add image to text" @click="pick(false)" />
-        </div>
-        <q-input ref="bodyEl" v-model="post.body" outlined type="textarea" class="body" label="Text (Markdown). Paste or drop images here. For a video: youtube:VIDEO_ID on its own line." @paste="onPaste" />
-        <input ref="fileEl" type="file" accept="image/*" hidden @change="onPick">
+    <div class="row q-col-gutter-md q-mb-md">
+      <q-input v-model="post.title" class="col-12 col-md-6" outlined label="Title" maxlength="200" />
+      <q-input v-model="post.slug" class="col-12 col-md-6" outlined label="Address" prefix="/blog/" hint="Leave empty to make it from the title" />
+      <q-input v-model="post.summary" class="col-12 col-md-6" outlined autogrow label="Summary" counter maxlength="160" hint="Shown in lists, Google and link previews" />
+      <q-input v-model="post.when" class="col-12 col-md-6" outlined stack-label type="datetime-local" label="Publish at (your time)" hint="Leave empty to publish right away. A later time schedules the post." />
+      <div class="col-12 row items-center q-gutter-sm">
+        <img v-if="post.cover" :src="post.cover" alt="Cover" height="60" class="rounded-borders">
+        <q-btn outline no-caps color="primary" icon="image" :label="post.cover ? 'Change cover' : 'Add cover'" @click="fileEl.click()" />
+        <q-btn v-if="post.cover" flat no-caps label="Remove cover" @click="post.cover = null" />
+        <q-space />
+        <q-btn-toggle v-model="mode" no-caps unelevated toggle-color="primary" color="grey-3" text-color="primary" :disable="!!uploading" :options="[{ label: 'Write', value: 'write' }, { label: 'Markdown', value: 'markdown' }, { label: 'Preview', value: 'preview' }, { label: 'Phone preview', value: 'phone' }]" />
+        <input ref="fileEl" type="file" accept="image/*" hidden @change="onCover">
       </div>
-      <div class="col-12 col-md-6"><div class="text-caption text-grey-8">Preview</div><div class="text-h4 q-mb-md">{{ post.title }}</div><div class="preview text-body1" v-html="preview" /></div>
     </div>
+    <rich-text v-if="mode === 'write'" :key="post.id ?? 'new'" v-model="post.body" @uploading="n => uploading = n" @unsafe="unsafe" />
+    <q-input v-else-if="mode === 'markdown'" ref="bodyEl" v-model="post.body" outlined type="textarea" class="body" label="Markdown. Paste or drop images here." @paste="onPaste" @drop.prevent.stop="e => addImages(e.dataTransfer.files)" />
+    <iframe v-else class="page" :class="mode" title="Preview" :srcdoc="page" @load="e => e.target.contentDocument.addEventListener('click', x => x.preventDefault())" />
   </div>
 </template>
 
@@ -43,9 +43,10 @@
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { Dialog, Notify } from 'quasar';
 import { api, upload } from './api.js';
+import RichText from './RichText.vue';
 
-const posts = ref([]), post = ref(null), preview = ref(''), busy = ref(false), bodyEl = ref(), fileEl = ref();
-let saved = '', forCover = false, timer;
+const posts = ref([]), post = ref(null), page = ref(''), mode = ref('write'), uploading = ref(0), busy = ref(false), bodyEl = ref(), fileEl = ref();
+let saved = '';
 
 const load = async () => { posts.value = await api('GET', '/posts'); };
 const dirty = () => !!post.value && JSON.stringify(post.value) !== saved;
@@ -58,7 +59,7 @@ function show(p) {
   post.value = { id: p?.id, title: p?.title ?? '', slug: p?.slug ?? '', summary: p?.summary ?? '', body: p?.body ?? '', cover: p?.cover ?? null, published: !!p?.published_at, when: local(p?.published_at) };
   saved = JSON.stringify(post.value);
 }
-const open = p => show(p);
+const open = p => { mode.value = 'write'; show(p); };
 async function close() {
   if (dirty() && !(await ask('Leave without saving your changes?', 'Leave'))) return;
   post.value = null; await load();
@@ -77,10 +78,13 @@ async function remove() {
   if (!(await ask(`Delete "${post.value.title}"? This cannot be undone.`, 'Delete'))) return;
   await api('DELETE', `/posts/${post.value.id}`); post.value = null; await load();
 }
-function pick(cover) { forCover = cover; fileEl.value.value = ''; fileEl.value.click(); }
-async function onPick(e) {
-  if (!forCover) return addImages(e.target.files);
-  if (e.target.files[0]) post.value.cover = await upload(e.target.files[0]);
+async function onCover(e) {
+  const [file] = e.target.files; e.target.value = '';
+  if (file) post.value.cover = await upload(file);
+}
+function unsafe() {
+  mode.value = 'markdown';
+  Notify.create({ message: 'This post has something the visual editor would change, so it opened as Markdown.', timeout: 6000 });
 }
 async function addImages(files) {
   for (const f of [...files].filter(x => x.type.startsWith('image/'))) {
@@ -92,11 +96,17 @@ async function addImages(files) {
 }
 function onPaste(e) { if (e.clipboardData?.files.length) { e.preventDefault(); addImages(e.clipboardData.files); } }
 
-watch(() => post.value?.body, body => {
-  clearTimeout(timer);
-  timer = setTimeout(async () => { preview.value = body ? (await api('POST', '/preview', { body })).html : ''; }, 300);
+// The preview is the text in the site's own styles
+watch(mode, async m => {
+  if (m !== 'preview' && m !== 'phone') return;
+  const { html } = await api('POST', '/preview', { body: post.value.body });
+  page.value = `<!DOCTYPE html><html lang="en"><meta charset="utf-8"><base href="${location.origin}/"><link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/prose.css"><div class="prose">${html}</div>`;
 });
 const warn = e => { if (dirty()) e.preventDefault(); };
 onMounted(() => { load(); addEventListener('beforeunload', warn); });
-onBeforeUnmount(() => { clearTimeout(timer); removeEventListener('beforeunload', warn); });
+onBeforeUnmount(() => removeEventListener('beforeunload', warn));
 </script>
+
+<style>
+.page{display:block;width:100%;height:80vh;border:1px solid #c2c8cc;background:#fff}.page.phone{width:390px;max-width:100%;margin:auto}
+</style>
