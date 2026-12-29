@@ -50,3 +50,9 @@ test('images are re-encoded, and one in use cannot be deleted', async () => {
   assert.equal((await s.call('DELETE', '/api/admin/images/' + id, { cookie })).status, 200);
   assert.equal((await s.call('GET', url)).status, 404);
 });
+
+test('only the public pages can be framed by a local dashboard', async () => {
+  const s = site(), csp = async p => (await s.call('GET', p)).headers.get('content-security-policy');
+  assert.match(await csp('/'), /frame-ancestors 'self' http:\/\/127/);
+  for (const p of ['/admin', '/api/admin/posts']) assert.match(await csp(p), /frame-ancestors 'self'$/);
+});

@@ -36,7 +36,9 @@ export function createApp({ db, dataDir, adminHosts = [], secureCookie = true, s
 
   app.use(async (c, next) => {
     await next();
-    c.header('Content-Security-Policy', "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'");
+    // Umami's heatmaps show the page in a frame; its dashboard is only ever opened through a tunnel on localhost.
+    const frames = /admin/i.test(c.req.path) ? "'self'" : "'self' http://127.0.0.1:* http://localhost:*";
+    c.header('Content-Security-Policy', "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors " + frames);
     c.header('X-Content-Type-Options', 'nosniff');
     c.header('Referrer-Policy', 'strict-origin-when-cross-origin');
     if (!c.res.headers.has('Cache-Control')) c.header('Cache-Control', 'no-cache');
