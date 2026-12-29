@@ -44,6 +44,10 @@ test('images are re-encoded, and one in use cannot be deleted', async () => {
   const meta = await sharp(Buffer.from(await got.arrayBuffer())).metadata();
   assert.deepEqual([got.status, meta.format, meta.width], [200, 'webp', 1600]);
   assert.equal((await up('<script>alert(1)</script>', 'x.png')).status, 400);
+  const frames = await sharp(Buffer.concat([Buffer.alloc(300, 0), Buffer.alloc(300, 255)]), { raw: { width: 10, height: 20, channels: 3, pageHeight: 10 } }).gif().toBuffer();
+  const gif = await (await up(frames, 'move.gif')).json();
+  assert.equal((await sharp(Buffer.from(await (await s.call('GET', gif.url)).arrayBuffer())).metadata()).pages, 2);
+  assert.equal(s.db.prepare('SELECT height FROM images WHERE id = ?').get(gif.id).height, 10);
   const post = await (await s.call('POST', '/api/admin/posts', { cookie, json: { title: 'A', body: `![](${url})` } })).json();
   assert.equal((await s.call('DELETE', '/api/admin/images/' + id, { cookie })).status, 409);
   await s.call('DELETE', '/api/admin/posts/' + post.id, { cookie });

@@ -12,7 +12,7 @@ const date = iso => new Date(iso).toLocaleDateString('en-US', { year: 'numeric',
 // A line with only "youtube:VIDEO_ID" becomes the video. With a time after it, the post says when the video is out until then.
 export const markdown = s => marked.parse(s.replace(/^youtube:([\w-]{11})(?: (\S+))?[ \t]*$/gm, (_, id, from) => new Date(from) > new Date()
   ? `\n*The video for this post comes out on ${date(from)}.*\n`
-  : `\n<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="Video" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>\n`), { gfm: true });
+  : `\n<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="Video" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>\n`), { gfm: true }).replace(/<img /g, '<img loading="lazy" ');
 const minutes = body => Math.max(1, Math.round(body.split(/\s+/).length / 220));
 const jsonLd = o => raw(`<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`);
 const xml = s => String(s).replace(/[&<>"']/g, x => `&#${x.charCodeAt(0)};`);

@@ -137,9 +137,10 @@ export function createApp({ db, dataDir, adminHosts = [], secureCookie = true, s
     if (!(file instanceof File)) return c.json({ error: 'No image' }, 400);
     const id = randomBytes(8).toString('hex');
     try { // re-encoding also removes location and camera details from phone photos
-      const r = await sharp(Buffer.from(await file.arrayBuffer()), { limitInputPixels: 6e7 }).rotate()
-        .resize({ width: 1600, withoutEnlargement: true }).webp({ quality: 82 }).toFile(join(images, id + '.webp'));
-      db.prepare('INSERT INTO images VALUES (?, ?, ?, ?, ?, ?)').run(id, text(file.name, 200) || 'image', r.width, r.height, r.size, now());
+      const data = Buffer.from(await file.arrayBuffer()), moving = ((await sharp(data).metadata()).pages ?? 1) > 1; // GIFs stay animated
+      const input = sharp(data, { limitInputPixels: 6e7, animated: moving });
+      const r = await (moving ? input : input.rotate()).resize({ width: 1600, withoutEnlargement: true }).webp({ quality: 82 }).toFile(join(images, id + '.webp'));
+      db.prepare('INSERT INTO images VALUES (?, ?, ?, ?, ?, ?)').run(id, text(file.name, 200) || 'image', r.width, r.pageHeight ?? r.height, r.size, now());
     } catch { return c.json({ error: 'That file is not an image I can read.' }, 400); }
     return c.json({ id, url: `/images/${id}.webp` });
   });

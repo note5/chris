@@ -29,7 +29,7 @@ services:
     container_name: ccb-app
     init: true
     restart: unless-stopped
-    mem_limit: 512m
+    mem_limit: 1g   # large GIF uploads are unpacked in memory
     cpu_shares: 256
     environment:   # email is optional: set these in /opt/ccb-site/.env
       SMTP_URL: ${SMTP_URL:-}
