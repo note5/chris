@@ -1,0 +1,27 @@
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+:80 {
+	encode gzip
+
+	# Cloudflare says how the visitor connected; send plain http to https.
+	@plain header Cf-Visitor *"scheme":"http"*
+	redir @plain https://ccb-technologies.co.ke{uri} 308
+
+	header -Server
+
+	# Umami: only the tracker script and its events. The dashboard is not served here.
+	@umami path /umami/script.js /umami/api/send
+	handle @umami {
+		uri strip_prefix /umami
+		reverse_proxy umami:3000
+	}
+
+	# The site itself. It answers 404 for /admin on the public name (README.md).
+	handle {
+		reverse_proxy app:8000
+	}
+}

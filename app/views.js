@@ -1,0 +1,152 @@
+import { html, raw } from 'hono/html';
+import { marked } from 'marked';
+import { roles, projects, skills } from './content.js';
+
+const SITE = 'https://ccb-technologies.co.ke';
+const EMAIL = 'christopherbartonjo@gmail.com';
+// The lines of the logo, drawn large behind the opening
+const mark = raw('<svg class="mark" viewBox="56 22 96 82" aria-hidden="true"><path d="M145 39Q138 29 120 29H78a17.5 17.5 0 0 0 0 35h9M87 64h-9a17.5 17.5 0 0 0 0 35h42q18 0 25-10M99 85V29M99 43h20a10.5 10.5 0 0 1 0 21H99m20 0a10.5 10.5 0 0 1 0 21H99"/></svg>');
+const version = Date.now().toString(36); // new on every start, so a new stylesheet is never served from cache
+
+export const markdown = s => marked.parse(s, { gfm: true });
+const date = iso => new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Africa/Nairobi' });
+const minutes = body => Math.max(1, Math.round(body.split(/\s+/).length / 220));
+const jsonLd = o => raw(`<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`);
+const xml = s => String(s).replace(/[&<>"']/g, x => `&#${x.charCodeAt(0)};`);
+const me = { '@type': 'Person', name: 'Christopher Bartonjo', url: SITE + '/' };
+
+function page({ title, description, path, image, type = 'website', head = '', noindex = false }, body) {
+  return html`<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title>
+${description ? html`<meta name="description" content="${description}"><meta property="og:description" content="${description}">` : ''}
+${noindex ? raw('<meta name="robots" content="noindex">') : html`<link rel="canonical" href="${SITE}${path}"><meta property="og:url" content="${SITE}${path}">`}
+<meta property="og:title" content="${title}"><meta property="og:type" content="${type}">
+<meta property="og:image" content="${SITE}${image ?? '/share.png'}"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#102c45">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="alternate" type="application/rss+xml" title="Christopher Bartonjo" href="/feed.xml">
+<link rel="preload" href="/fonts/franklin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css?v=${version}">
+${head}
+<script src="/umami/script.js" data-website-id="832a273a-007e-4dbe-82bb-af6bedf2be38" data-domains="ccb-technologies.co.ke" data-performance="true" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="logo" href="/"><img src="/favicon.svg" alt="" width="47" height="40"><span>CCB Technologies</span></a>
+  <nav aria-label="Main">
+    <a href="/#work">Work</a><a href="/#experience">Experience</a><a href="/#skills">Skills</a><a href="/blog">Blog</a><a href="/#contact">Contact</a>
+  </nav>
+</header>
+<main id="main">${body}</main>
+<footer>
+  <p>© ${new Date().getFullYear()} Christopher Bartonjo, Ngong Town, Kenya</p>
+  <p><a href="/ChristopherBartonjoResume.pdf">CV (PDF)</a> <a href="/feed.xml">RSS feed</a></p>
+</footer>
+</body>
+</html>`;
+}
+
+const linked = (name, link) => link ? html`<a href="${link}" rel="noopener">${name}</a>` : name;
+const entry = p => html`<li><time datetime="${p.published_at}">${date(p.published_at)}</time><div><h3><a href="/blog/${p.slug}">${p.title}</a></h3><p>${p.summary}</p></div></li>`;
+
+export function home(posts) {
+  return page({
+    title: 'Christopher Bartonjo - Mechatronic Engineer & Full Stack Developer', path: '/',
+    description: 'Christopher Bartonjo, mechatronic engineer and full stack developer in Kenya. Circuit boards, firmware, IoT platforms, web and GIS applications.',
+    head: jsonLd({ '@context': 'https://schema.org', ...me, jobTitle: 'Mechatronic Engineer and Full Stack Developer', email: EMAIL,
+      address: { '@type': 'PostalAddress', addressLocality: 'Ngong', addressCountry: 'KE' } }),
+  }, html`
+<section class="hero">${mark}
+  <h1>Christopher Bartonjo</h1>
+  <p class="role">Mechatronic engineer and full stack developer</p>
+  <p class="say">I design circuit boards and firmware, build the backends and dashboards that use their data, and deliver GIS platforms for land and the environment.</p>
+  <p class="acts"><a class="btn" href="#contact">Get in touch</a><a href="/ChristopherBartonjoResume.pdf">Read my CV</a></p>
+</section>
+
+<section class="band" id="about">
+  <h2>About</h2>
+  <div class="cols">
+    <div>
+      <p>My work covers embedded electronics, IoT infrastructure, and web and GIS applications, from the circuit board and its firmware to the platform people use every day.</p>
+      <p>I run an independent engineering consultancy and take on hardware, software, or both.</p>
+    </div>
+    <dl>
+      <div><dt>Based in</dt><dd>Ngong Town, Kenya</dd></div>
+      <div><dt>Academic background</dt><dd>MSc Artificial Intelligence (ongoing)<br>BSc Mechatronic Engineering</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="band" id="work">
+  <h2>Selected work</h2>
+  <ul class="rows work">${projects.map(p => html`<li><div><h3>${linked(p.name, p.link)}</h3><p class="note">${p.year}</p></div><p>${p.description}</p><p class="note">${p.technologies.join(', ')}</p></li>`)}</ul>
+</section>
+
+<section class="band" id="experience">
+  <h2>Experience</h2>
+  <div>
+    <ol class="rows roles">${roles.map(r => html`<li><p class="note">${r.period}</p><div><h3>${r.title}</h3><p>${r.description}</p></div></li>`)}</ol>
+    <p class="after">You can also <a href="/ChristopherBartonjoResume.pdf">read my CV</a> as a PDF.</p>
+  </div>
+</section>
+
+<section class="band" id="skills">
+  <h2>Skills</h2>
+  <div class="skills">${skills.map(k => html`<div><h3>${k.name}</h3><ul>${k.skills.map(x => html`<li>${x}</li>`)}</ul></div>`)}</div>
+</section>
+
+${posts.length ? html`<section class="band" id="writing">
+  <h2>Blog</h2>
+  <div><ul class="rows posts">${posts.map(entry)}</ul><p class="after"><a href="/blog">All posts</a></p></div>
+</section>` : ''}
+
+<section class="deep" id="contact">
+  <h2>Contact</h2>
+  <div class="cols">
+    <form method="post" action="/contact">
+      <label>Your name <input name="name" autocomplete="name" maxlength="120" required></label>
+      <label>Your email <input name="email" type="email" autocomplete="email" maxlength="200" required></label>
+      <label class="wide">Subject <input name="subject" maxlength="200"></label>
+      <label class="wide">Message <textarea name="message" rows="5" maxlength="10000" required></textarea></label>
+      <label class="trap" aria-hidden="true">Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label>
+      <button class="btn">Send message</button>
+    </form>
+    <dl>
+      <div><dt>Email</dt><dd><a href="mailto:${EMAIL}">${EMAIL}</a></dd></div>
+      <div><dt>Phone</dt><dd><a href="tel:+254724517084">+254 724 517 084</a></dd></div>
+    </dl>
+  </div>
+</section>`);
+}
+
+export const blog = posts => page({ title: 'Blog - Christopher Bartonjo', path: '/blog', description: 'Notes by Christopher Bartonjo on electronics, firmware, IoT and software.' }, html`
+<section class="title"><h1>Blog</h1><p>Notes on electronics, firmware, IoT and software.</p></section>
+<section class="list">${posts.length ? html`<ul class="rows posts">${posts.map(entry)}</ul>` : html`<p>The first post is on its way.</p>`}</section>`);
+
+export const post = p => page({
+  title: `${p.title} - Christopher Bartonjo`, path: `/blog/${p.slug}`, description: p.summary, image: p.cover, type: 'article',
+  head: jsonLd({ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: p.summary, datePublished: p.published_at,
+    dateModified: p.updated_at, author: me, mainEntityOfPage: `${SITE}/blog/${p.slug}`, ...(p.cover && { image: SITE + p.cover }) }),
+}, html`
+<article>
+  <header class="title"><h1>${p.title}</h1><p><time datetime="${p.published_at}">${date(p.published_at)}</time>, ${minutes(p.body)} min read</p></header>
+  <div class="prose">${p.cover ? html`<img src="${p.cover}" alt="">` : ''}${raw(markdown(p.body))}
+  <p class="end"><a href="/blog">All posts</a></p></div>
+</article>`);
+
+export const notice = (title, body) => page({ title, noindex: true }, html`
+<section class="title full"><h1>${title}</h1><p>${body}</p><p class="acts"><a class="btn" href="/">Go to the home page</a></p></section>`);
+
+export const feed = posts => `<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0"><channel><title>Christopher Bartonjo</title><link>${SITE}/blog</link><description>Notes on electronics, firmware, IoT and software.</description>
+${posts.map(p => `<item><title>${xml(p.title)}</title><link>${SITE}/blog/${p.slug}</link><guid>${SITE}/blog/${p.slug}</guid><pubDate>${new Date(p.published_at).toUTCString()}</pubDate><description>${xml(p.summary)}</description></item>`).join('\n')}
+</channel></rss>`;
+
+export const sitemap = posts => `<?xml version="1.0" encoding="utf-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${SITE}/</loc></url><url><loc>${SITE}/blog</loc></url>
+${posts.map(p => `<url><loc>${SITE}/blog/${p.slug}</loc><lastmod>${p.updated_at.slice(0, 10)}</lastmod></url>`).join('\n')}</urlset>`;

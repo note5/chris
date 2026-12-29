@@ -1,0 +1,52 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { site } from './helper.js';
+
+test('a draft stays hidden until published, and unpublishing hides it again', async () => {
+  const s = site(), cookie = await s.login();
+  const all = async () => (await Promise.all(['/', '/blog', '/feed.xml', '/sitemap.xml', '/api/posts'].map(async p => (await s.call('GET', p)).text()))).map(t => t.includes('modbus-notes'));
+  const p = await (await s.call('POST', '/api/admin/posts', { cookie, json: { title: 'Modbus notes', summary: 'S', body: '## Hi' } })).json();
+  assert.equal(p.slug, 'modbus-notes');
+  assert.deepEqual(await all(), Array(5).fill(false));
+  assert.equal((await s.call('GET', '/blog/modbus-notes')).status, 404);
+  assert.equal((await s.call('GET', '/api/posts/modbus-notes')).status, 404);
+  const pub = await (await s.call('PUT', '/api/admin/posts/' + p.id, { cookie, json: { ...p, published: true } })).json();
+  assert.deepEqual(await all(), Array(5).fill(true));
+  const page = await (await s.call('GET', '/blog/modbus-notes')).text();
+  assert.match(page, /<h2>Hi<\/h2>/); assert.match(page, /"@type":"BlogPosting"/); assert.match(page, /rel="canonical" href="https:\/\/ccb-technologies.co.ke\/blog\/modbus-notes"/);
+  const again = await (await s.call('PUT', '/api/admin/posts/' + p.id, { cookie, json: { ...p, title: 'New', published: true } })).json();
+  assert.equal(again.published_at, pub.published_at);
+  await s.call('PUT', '/api/admin/posts/' + p.id, { cookie, json: { ...p, published: false } });
+  assert.deepEqual(await all(), Array(5).fill(false));
+});
+
+test('titles are escaped and two posts cannot share an address', async () => {
+  const s = site(), cookie = await s.login(), title = '</title><script>x</script>';
+  await s.call('POST', '/api/admin/posts', { cookie, json: { title, slug: 'a', published: true } });
+  for (const p of ['/', '/blog', '/blog/a', '/feed.xml']) assert.ok(!(await (await s.call('GET', p)).text()).includes('<script>x'), p);
+  assert.equal((await s.call('POST', '/api/admin/posts', { cookie, json: { title: 'b', slug: 'a' } })).status, 409);
+});
+
+const send = (s, f) => s.call('POST', '/contact', { form: new URLSearchParams({ name: 'Ann', email: 'ann@example.com', subject: 'Hi', message: 'Hello', ...f }) });
+
+test('contact messages are saved and emailed; bots, bad input and floods are not', async () => {
+  const mails = [], s = site({ sendMail: async m => { mails.push(m); } });
+  assert.equal((await send(s, {})).status, 303);
+  assert.equal((await send(s, { website: 'spam' })).status, 303);
+  assert.equal((await send(s, { email: 'nope' })).status, 400);
+  for (let i = 0; i < 4; i++) await send(s, {});
+  assert.equal((await send(s, {})).status, 429);
+  const rows = s.db.prepare('SELECT * FROM messages').all();
+  assert.deepEqual([rows.length, mails.length, !!rows[0].emailed_at], [5, 5, true]);
+});
+
+test('a failed email still keeps the message', async () => {
+  const s = site({ sendMail: async () => { throw new Error('down'); } });
+  assert.equal((await send(s, {})).status, 303);
+  assert.equal(s.db.prepare('SELECT emailed_at FROM messages').get().emailed_at, null);
+});
+
+test('files outside the site folder are not served', async () => {
+  const s = site();
+  for (const p of ['/../app.js', '/%2e%2e/app.js', '/..%2fdb.js', '/images/..%2fsite.db', '/images/site.db', '/nothing']) assert.equal((await s.call('GET', p)).status, 404, p);
+});

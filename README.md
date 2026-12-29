@@ -1,41 +1,47 @@
-# Christopher Bartonjo - Portfolio Website
+# Christopher Bartonjo - portfolio and blog
 
-A professional portfolio website showcasing my expertise as a Full Stack Developer and Mechatronics Engineer.
+Live at https://ccb-technologies.co.ke.
 
-## 🚀 Live Website
-Visit the live website at: [https://note5.github.io](https://note5.github.io/chris)
+- `app/` is the website: a small Node server (Hono) with an SQLite database. `content.js` holds the roles, projects and skills, `views.js` the pages, `static/` the CSS, fonts, logo and CV.
+- `admin/` is the private admin page (Vue and Quasar): blog posts, images, contact messages.
+- `deploy/` holds the server files. Everything runs in Docker from `/opt/ccb-site`: `ccb-site` (Caddy, in front), `ccb-app`, `ccb-umami` and `ccb-umami-db`. Traefik finds `ccb-site` by its Docker labels.
+- `index.html` and `404.html` in the root only redirect the old GitHub Pages address.
 
-## 🛠️ Built With
-- **Vue 3** - JavaScript framework
-- **Tailwind CSS** - Utility-first CSS framework  
-- **FontAwesome** - Icon library
-- **AOS** - Animate On Scroll library
+## Write a post
 
-## 🎨 Features
-- Dark theme with circuit-inspired animations
-- Green and orange accent colors
-- Responsive design for all devices
-- Interactive contact form
-- Smooth scrolling navigation
-- Professional sections: About, Experience, Skills, Projects, Contact
+1. `ssh -N -L 8200:127.0.0.1:8200 "$(cat .deploy-host)"`
+2. Go to http://localhost:8200/admin. The first password is in `/opt/ccb-site/admin-password.txt` on the server.
 
-## 📱 Sections
-- **Hero**: Eye-catching introduction with animated elements
-- **About**: Professional summary and quick facts
-- **Experience**: Work history with detailed descriptions
-- **Skills**: Technical expertise and proficiency levels
-- **Projects**: Notable projects with technology stacks
-- **Contact**: Contact information and message form
+The admin page answers 404 on the public address. To set a new password (12 characters or more), on the server:
+`docker exec -i ccb-app node app/set-password.js < file-with-the-password`
 
-## 🎯 Portfolio Highlights
-- 7+ years of experience
-- 50+ projects completed
-- Expertise in IoT, GIS, Full-Stack Development
-- BSc. Mechatronic Engineering from JKUAT
+## Contact messages
 
-## 📧 Contact
-- Email: christopherbartonjo@gmail.com
-- Phone: +254 724 517 084
-- Location: Ngong Town, Kenya
+They are always saved and shown in the admin page. To also get them by email, add these to `/opt/ccb-site/.env` on the server and run the deploy again:
 
----
+```
+SMTP_URL=smtps://user:password@host:465
+MAIL_FROM=address the mail server lets you send from
+MAIL_TO=where you want to read them
+```
+
+## Change the site
+
+- Run it here: `npm install`, `npm run admin`, `npm run dev`, then http://127.0.0.1:8940
+- Test: `npm test`
+- Publish: `bash deploy/deploy.sh`. It reads the server from `.deploy-host` (one line, `user@address`, not in git).
+
+## API
+
+`GET /api/posts` and `GET /api/posts/<address>` return the published posts as JSON. The rest is under `/api/admin/` and needs a sign-in.
+
+## Visitor counts (Umami)
+
+The site passes on only `/umami/script.js` and `/umami/api/send`. To open the dashboard:
+
+1. `ssh -N -L 3000:127.0.0.1:3000 "$(cat .deploy-host)"`
+2. Go to http://localhost:3000. The login is in `/opt/ccb-site/umami-admin.txt` on the server.
+
+## Data
+
+Posts, images and messages are in the Docker volume `ccb-site_site-data`, visitor counts in `ccb-site_umami-db`. Secrets are in `/opt/ccb-site/.env`. None of it is in git.

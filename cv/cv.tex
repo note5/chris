@@ -1,0 +1,50 @@
+% The short CV for the website. Build: cd cv && pdflatex cv.tex && cp cv.pdf ../app/static/ChristopherBartonjoResume.pdf
+\documentclass[11pt,a4paper,sans]{moderncv}
+\moderncvstyle{banking}
+\moderncvcolor{blue}
+\usepackage[utf8]{inputenc}
+\usepackage[scale=0.82]{geometry}
+
+\name{Christopher Bartonjo \textbar{} {\small\textcolor{gray}{Curriculum Vitae}}}{}
+\phone[mobile]{+254724517084}
+\email{christopherbartonjo@gmail.com}
+\homepage{ccb-technologies.co.ke}
+
+% title, dates, what I did
+\newcommand{\role}[3]{\item \textbf{#1}\hfill\textit{#2}\newline #3\vspace{5pt}}
+
+\begin{document}
+\makecvtitle
+
+\small{Mechatronic engineer and full-stack developer with 8+ years of experience in embedded electronics, IoT infrastructure, and web and GIS applications. I design circuit boards and firmware, build the backends and dashboards that use their data, and deliver GIS platforms for land and the environment. I run an independent engineering consultancy, so some roles overlap.}
+
+\section{Skills}
+\vspace{4pt}
+\begin{itemize}
+\item \textbf{Embedded \& IoT:} PCB design (KiCad, EasyEDA), C/C++, MicroPython, LoRaWAN, MQTT, Modbus, MDB, 4--20\,mA loops, Zigbee/Z-Wave, GSM/SMS
+\item \textbf{Frontend \& Mobile:} Vue.js, Quasar, React, Angular, TypeScript, PWA, Kotlin (Android)
+\item \textbf{Backend \& DevOps:} Node.js, Python, Go, REST and GraphQL, PostgreSQL, MongoDB, Docker, CI/CD, M-PESA integration
+\item \textbf{GIS \& Data:} Leaflet, OpenLayers, MapLibre, PostGIS, GeoDjango, QGIS, satellite imagery analysis, OpenCV, Pandas, D3.js, ECharts
+\item \textbf{Mechanical:} SolidWorks, Autodesk Inventor
+\end{itemize}
+
+\section{Highlights}
+\vspace{4pt}
+\begin{itemize}
+\role{Director \& Co-founder}{October 2025 -- present}{Co-founded an engineering company delivering IoT and software solutions. I design its smart meters and the platform behind them.}
+\role{Full Stack Developer}{December 2025 -- present}{Built a data platform for mini grids: country and regional instances, synchronization and energy access dashboards.}
+\role{Electronics Design Consultant}{September 2025 -- present}{Developed an IoT device that reads energy meters over Modbus and switches power outputs on command.}
+\role{IoT Consultant, then Director}{November 2024 -- present}{Designed an anti-tamper device for weighing scales that obtained type approval.}
+\role{GIS Full Stack Developer}{December 2024 -- August 2025}{Lead developer for a county land information management system.}
+\role{Machine Learning Researcher}{August 2024 -- present}{Data preparation, model experiments and evaluation, and integrating models into production services.}
+\role{Full Stack \& Mobile Developer}{April 2022 -- December 2023}{Built a ride-sharing platform: three Android apps, the backend and an admin dashboard.}
+\role{Mechatronics / IoT Engineer}{November 2017 -- December 2020}{Circuit design, firmware, data ingestion and dashboards for IoT devices.}
+\end{itemize}
+
+\section{Academic Background}
+\vspace{4pt}
+\begin{itemize}
+\item \textbf{MSc Artificial Intelligence}, ongoing
+\item \textbf{BSc Mechatronic Engineering}, 2016
+\end{itemize}
+\end{document}

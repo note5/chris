@@ -4,3 +4,7 @@
 !ChristopherBartonjoResume.pdf
 !.gitignore
 !README.md
+.deploy-host
+node_modules/
+data/
+app/static/admin/

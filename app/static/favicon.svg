@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 142 120" role="img" aria-labelledby="title">
+  <title id="title">CCB Technologies</title>
+  <rect width="142" height="120" rx="26" fill="#102c45"/>
+  <g transform="translate(-32 -4)" fill="none" stroke="#8de6da" stroke-width="6" stroke-linecap="round"
+     stroke-linejoin="round">
+    <path d="M145 39Q138 29 120 29H78a17.5 17.5 0 0 0 0 35h9
+             M87 64h-9a17.5 17.5 0 0 0 0 35h42q18 0 25-10"/>
+    <path d="M99 85V29
+             M99 43h20a10.5 10.5 0 0 1 0 21H99
+             m20 0a10.5 10.5 0 0 1 0 21H99"/>
+  </g>
+</svg>
