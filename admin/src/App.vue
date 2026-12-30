@@ -58,7 +58,7 @@ import Field from './Field.vue';
 import { switchDark } from './dark.js';
 import { signInWithPasskey, supported } from './passkeys.js';
 
-const pages = [['/posts', 'Posts'], ['/images', 'Images'], ['/messages', 'Messages'], ['/passkeys', 'Passkeys']];
+const pages = [['/content', 'Content'], ['/posts', 'Posts'], ['/images', 'Images'], ['/messages', 'Messages'], ['/passkeys', 'Passkeys']];
 const links = [['https://stats.ccb-technologies.co.ke/websites/832a273a-007e-4dbe-82bb-af6bedf2be38', 'Statistics'], ['/', 'View site']];
 const menu = ref(false), user = ref(''), password = ref(''), code = ref(''), pending = ref(''), sentTo = ref(''), busyKey = ref(false), busy = ref(false), unread = ref(0), email = ref(false);
 

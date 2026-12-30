@@ -10,6 +10,7 @@ import * as auth from './db.js';
 import * as view from './views.js';
 import { signIn } from './signin.js';
 import { hasImageData } from './pictures.js';
+import { KINDS, STATES, saveTopic, topics } from './tracker.js';
 
 const now = () => new Date().toISOString();
 const slugify = s => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
@@ -132,6 +133,17 @@ export function createApp({ db, dataDir, adminHost = null, secureCookie = true, 
   admin.put('/posts/:id', bodyLimit({ maxSize: 1e6 }), async c => save(c, await readPost(c), Number(c.req.param('id'))));
   admin.delete('/posts/:id', c => { db.prepare('DELETE FROM posts WHERE id = ?').run(Number(c.req.param('id'))); return c.json({ ok: true }); });
   admin.post('/preview', bodyLimit({ maxSize: 1e6 }), async c => c.json({ html: view.markdown((await c.req.json()).body ?? '') }));
+
+  admin.get('/topics', c => c.json({ kinds: KINDS, states: STATES, topics: topics(db) }));
+  const keep = async c => {
+    try {
+      const id = saveTopic(db, await c.req.json(), Number(c.req.param('id')) || null);
+      return id ? c.json({ id }) : c.json({ error: 'Not found' }, 404);
+    } catch (e) { return c.json({ error: e.message }, 400); }
+  };
+  admin.post('/topics', bodyLimit({ maxSize: 5e4 }), keep);
+  admin.put('/topics/:id', bodyLimit({ maxSize: 5e4 }), keep);
+  admin.delete('/topics/:id', c => { db.prepare('DELETE FROM topics WHERE id = ?').run(Number(c.req.param('id'))); return c.json({ ok: true }); });
 
   const usedIn = url => db.prepare('SELECT title FROM posts WHERE cover = ? OR instr(body, ?) ORDER BY id').all(url, url);
   admin.get('/images', c => c.json(db.prepare('SELECT * FROM images ORDER BY created_at DESC').all().map(i => {

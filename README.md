@@ -20,6 +20,13 @@ Posts are stored as Markdown. A picture is `![description](/images/x.webp "capti
 
 `/admin` is https only, up to the server. To change the username or the password (12 characters or more), edit `.env` and run `bash deploy/deploy.sh`. `.env` is not in git. Put the value in single quotes if it has `#` or spaces.
 
+## Content list
+
+https://ccb-technologies.co.ke/admin/content has one row per topic with the state of its blog post, short, long video, LinkedIn, TikTok and X post. The blog state comes from the post itself, the rest is set by hand or from the Mac:
+
+- Show it: `bash deploy/track.sh`
+- Change it, one topic per line. Only what is named changes: `echo '{"topic":"My topic","short":{"status":"scheduled","at":"2027-01-28T20:00+03:00","url":"https://youtu.be/ID"}}' | bash deploy/track.sh -`
+
 ## Contact messages
 
 They are always saved and shown in the admin page. The server's `/opt/ccb-site/.env` has the email account for sign-in codes

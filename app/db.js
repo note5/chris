@@ -16,6 +16,8 @@ export function openDb(file) {
     CREATE TABLE IF NOT EXISTS sessions (hash TEXT PRIMARY KEY, expires INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS passkeys (
       id TEXT PRIMARY KEY, public_key BLOB NOT NULL, counter INTEGER NOT NULL, name TEXT NOT NULL, created_at TEXT NOT NULL, used_at TEXT);
+    CREATE TABLE IF NOT EXISTS topics (
+      id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE, area TEXT NOT NULL DEFAULT '', post_id INTEGER, pieces TEXT NOT NULL DEFAULT '{}');
     CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
   `);
   return db;

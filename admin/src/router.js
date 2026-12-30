@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import Posts from './Posts.vue';
+import Content from './Content.vue';
 import Images from './Images.vue';
 import Messages from './Messages.vue';
 import Account from './Account.vue';
@@ -10,6 +11,7 @@ export const router = createRouter({
   routes: [
     // The list and the open post are one component, so the post is a child without a view of its own
     { path: '/posts', component: Posts, meta: { title: 'Posts' }, children: [{ path: ':id(\\d+|new)', component: { render: () => null } }] },
+    { path: '/content', component: Content, meta: { title: 'Content' }, children: [{ path: ':id(\\d+|new)', component: { render: () => null } }] },
     { path: '/images', component: Images, meta: { title: 'Images' } },
     { path: '/messages', component: Messages, meta: { title: 'Messages' } },
     { path: '/passkeys', component: Account, meta: { title: 'Passkeys' } },

@@ -125,3 +125,27 @@ test('a big picture can still be uploaded', async () => {
   assert.ok(data.length > 100000);
   assert.equal((await s.call('POST', '/api/admin/images', { cookie, form })).status, 200);
 });
+
+test('the content list takes the blog state from the post and keeps the rest', async () => {
+  const { mergeTopic } = await import('../app/tracker.js');
+  const s = site(), cookie = await s.login(), call = async (m, p, json) => { const r = await s.call(m, '/api/admin' + p, { cookie, json }); return [r.status, await r.json()]; };
+  const list = async () => (await call('GET', '/topics'))[1].topics;
+  assert.equal((await s.call('GET', '/api/admin/topics')).status, 401);
+  const [, post] = await call('POST', '/posts', { title: 'RS485' });
+  assert.deepEqual((await list()).map(t => [t.id, t.name, t.pieces.blog.status]), [[null, 'RS485', 'draft']]); // shows up by itself
+  mergeTopic(s.db, { topic: 'RS485 in one chip', area: 'Circuits', post: 'rs485', blog: { status: 'review' }, short: { status: 'scheduled', at: '2020-01-02T20:00+03:00', url: 'javascript:alert(1)' } });
+  let [t, ...others] = await list();
+  assert.deepEqual([others.length, t.pieces.blog.status, t.pieces.short.at, t.pieces.short.late, t.pieces.short.url], [0, 'review', '2020-01-02T17:00:00.000Z', true, '']);
+  await call('PUT', '/posts/' + post.id, { title: 'RS485', published: true });
+  mergeTopic(s.db, { topic: 'RS485 in one chip', short: { status: 'live', url: 'https://youtu.be/x' } });
+  [t] = await list();
+  assert.deepEqual([t.area, t.pieces.blog.status, t.pieces.blog.url, t.pieces.short.status, t.pieces.short.at, t.pieces.short.late], ['Circuits', 'live', '/blog/rs485', 'live', '2020-01-02T17:00:00.000Z', false]);
+  assert.equal((await call('PUT', '/topics/' + t.id, { ...t, name: 'RS485', pieces: { ...t.pieces, short: { status: '' } } }))[0], 200);
+  assert.deepEqual(Object.keys((await list())[0].pieces), ['blog']);
+  assert.equal((await call('POST', '/topics', { name: 'RS485' }))[0], 400);
+  assert.equal((await call('PUT', '/topics/99', { name: 'Nothing' }))[0], 404);
+  assert.throws(() => mergeTopic(s.db, { topic: 'X', video: { status: 'live' } }), /cannot use video/);
+  assert.throws(() => mergeTopic(s.db, { topic: 'X', short: { status: 'done' } }), /cannot use short/);
+  assert.equal((await call('DELETE', '/topics/' + t.id))[0], 200);
+  assert.deepEqual((await list()).map(t => [t.id, t.pieces.blog.status]), [[null, 'live']]);
+});
