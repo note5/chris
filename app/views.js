@@ -86,12 +86,12 @@ export function home(posts) {
     description: 'Christopher Bartonjo, mechatronic engineer and full stack developer. Circuit boards, firmware, IoT platforms, web and GIS applications.',
     head: jsonLd({ '@context': 'https://schema.org', ...me, jobTitle: 'Mechatronic Engineer and Full Stack Developer', email: EMAIL }),
   }, html`
-<section class="hero">${mark}
+<section class="hero"><div class="copy">
   <h1>Christopher Bartonjo</h1>
   <p class="role">Mechatronic engineer and full stack developer</p>
   <p class="say">I design circuit boards and firmware, build the backends and dashboards that use their data, and deliver GIS platforms for land and the environment.</p>
   <p class="acts"><a class="btn" href="#contact">Get in touch</a><a href="/ChristopherBartonjoResume.pdf">Read my CV</a></p>
-</section>
+  ${mark}</div></section>
 
 <section class="band" id="about">
   <h2>About</h2>
