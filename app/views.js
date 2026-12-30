@@ -172,8 +172,8 @@ ${posts.length ? html`<section class="band" id="writing">
 
 export const blog = posts => page({ title: 'Blog - Christopher Bartonjo', path: '/blog', description: 'Notes by Christopher Bartonjo on electronics, firmware, IoT and software.',
   head: jsonLd({ '@context': 'https://schema.org', '@type': 'Blog', name: 'Blog - Christopher Bartonjo', url: SITE + '/blog', author: me }) }, html`
-<section class="title"><h1>Blog</h1><p>Notes on electronics, firmware, IoT and software.</p></section>
-<section class="list">${posts.length ? html`<ul class="rows posts">${posts.map(p => entry(p, 'h2'))}</ul>` : html`<p>The first post is on its way.</p>`}</section>`);
+<section class="title mid far"><h1>Blog</h1><p>Notes on electronics, firmware, IoT and software.</p></section>
+<section class="list mid far">${posts.length ? html`<ul class="rows posts">${posts.map(p => entry(p, 'h2'))}</ul>` : html`<p>The first post is on its way.</p>`}</section>`);
 
 export const post = (p, size, isOut) => page({
   title: p.title.length > 42 ? p.title : `${p.title} - Christopher Bartonjo`, // Google cuts longer ones
@@ -182,7 +182,7 @@ export const post = (p, size, isOut) => page({
     dateModified: p.updated_at, author: me, mainEntityOfPage: `${SITE}/blog/${p.slug}`, image: SITE + (p.cover ?? firstPicture(p.body) ?? '/share.png') })}`,
 }, html`
 <article>
-  <header class="title"><h1>${p.title}</h1><p><time datetime="${p.published_at}">${date(p.published_at)}</time>, ${minutes(p.body)} min read</p></header>
+  <header class="title mid"><h1>${p.title}</h1><p><time datetime="${p.published_at}">${date(p.published_at)}</time>, ${minutes(p.body)} min read</p></header>
   <div class="prose">${p.cover ? raw(sized(`<img src="${esc(p.cover)}" alt="${esc(p.title)}">`, size)) : ''}${raw(article(p, size, isOut))}
   <p class="end"><a href="/blog">All posts</a></p></div>
 </article>`);

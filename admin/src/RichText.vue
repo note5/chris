@@ -196,10 +196,10 @@ const tableMenu = [['Insert table', run(c => c.insertTable({ rows: 3, cols: 3, w
 @font-face{font-family:"Source Serif";src:url(/fonts/serif-italic.woff2) format("woff2");font-weight:200 900;font-style:italic}
 .rich{--navy:#102c45;--ink:#1b2329;--soft:#59646d;--rule:#d5dade;--side:24px;border:1px solid #c2c8cc}
 .rich .bar{position:sticky;top:50px;z-index:5;background:#fff;border-bottom:1px solid var(--rule);border-radius:4px 4px 0 0}
-.rich .prose{overflow-x:auto;min-height:420px;padding:28px var(--side) 60px;color:var(--ink);outline:none}
+.rich .prose{overflow-x:auto;min-height:420px;padding:28px max(var(--side),50% - 340px) 60px;color:var(--ink);outline:none}
 .rich .prose p{margin:0 0 1em}.rich .prose :is(h1,h2,h3,h4){color:var(--navy);font-weight:600;line-height:1.25;letter-spacing:normal}.rich .prose h2:first-child{margin-top:0}
 .rich .prose img{max-width:100%;height:auto}.rich .prose a{color:var(--navy);text-decoration:underline}.rich .prose :is(li,td,th)>p{margin:0}.rich .prose table{display:table}
-.rich .prose .wide{width:100%}.rich .prose .in-row{display:inline-block;vertical-align:top;margin:0 8px 8px 0;width:calc((100% - 8px*var(--n))/var(--n) - 5px)}
+.rich .prose .wide{width:100%;margin-left:0}.rich .prose .in-row{display:inline-block;vertical-align:top;margin:0 8px 8px 0;width:calc((100% - 8px*var(--n))/var(--n) - 5px)}
 .rich .prose .new-line{display:block}.rich .prose .pic{cursor:grab}.rich .prose .pic.inline{display:inline;height:auto}.rich .prose .pic.inline img{display:inline-block;height:1.5em;width:auto;vertical-align:-.35em}
 .rich .prose .ProseMirror-selectednode{outline:3px solid #3fae9f;outline-offset:3px}
 .rich .prose .waiting{padding:20px;background:#eef1f3}.rich .prose .waiting img{display:none}

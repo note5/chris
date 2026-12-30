@@ -37,6 +37,7 @@ form{display:grid;grid-template-columns:1fr 1fr;gap:20px}label{font-size:15px;co
 input,textarea{display:block;width:100%;margin-top:7px;border:1px solid #4d6a83;border-radius:2px;padding:12px 13px;font:16px/1.5 Franklin,Arial,sans-serif;background:#0b2236;color:#fff}textarea{resize:vertical}input:focus,textarea:focus{outline:0;border-color:#fff}
 .title{padding-block:calc(var(--head) + clamp(40px,5vw,76px)) clamp(44px,6vw,80px)}.title h1{font-size:clamp(34px,4.6vw,58px);font-weight:600;letter-spacing:-.025em;line-height:1.08;max-width:17em}.title p{margin:1.1em 0 0}.title .acts{margin-top:2em}.full{min-height:62vh}
 .list{padding:clamp(28px,4vw,56px) var(--side) clamp(56px,7vw,104px)}
+.mid{padding-inline:max(var(--side),50% - 340px)}.mid.far{padding-inline:max(var(--side),50% - 430px)}.title.mid{text-align:center}.title.mid h1{font-size:clamp(32px,4vw,46px);margin-inline:auto}
 footer{background:var(--navy);color:#9fb3c3;font-size:14.5px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px;padding:24px var(--side)}footer p{margin:0}footer a{display:inline-block;padding:4px 0}footer a+a{margin-left:20px}.deep+footer,main+footer{border-top:1px solid #2d4c67}
 @media(max-width:1180px){.mark{display:none}}
 @media(min-width:1181px){.hero h1{font-size:calc((100vw - 2*var(--side) - 330px)/12.4)}}
