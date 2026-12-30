@@ -63,7 +63,7 @@ ${head}
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
-  <a class="logo" href="/"><img src="/favicon.svg" alt="Christopher Bartonjo, home" width="47" height="40"></a>
+  <a class="logo" href="/"><img src="/favicon.svg" alt="Christopher Bartonjo, home" width="87" height="74"></a>
   <nav aria-label="Main">
     <a href="/#work">Work</a><a href="/#experience">Experience</a><a href="/#skills">Skills</a><a href="/blog">Blog</a><a href="/#contact">Contact</a>
   </nav>
