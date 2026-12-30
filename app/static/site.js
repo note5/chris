@@ -1,8 +1,13 @@
 // Loaded before the page is drawn, so a saved choice of light or dark never flashes the other one.
 // The editor uses the same saved choice (admin/src/dark.js). Without one, the page follows the computer.
 const root = document.documentElement;
+let saved = {};
+try { saved = { dark: localStorage.getItem('dark'), editor: localStorage.getItem('editor') }; } catch { /* storage is blocked */ }
 const use = dark => { root.dataset.theme = dark ? 'dark' : 'light'; };
-try { const saved = localStorage.getItem('dark'); if (saved !== null) use(saved === '1'); } catch { /* storage is blocked */ }
+if (saved.dark) use(saved.dark === '1');
+
+// The way to the editor shows only in a browser that has signed in to it (admin/src/App.vue)
+if (saved.editor) document.addEventListener('DOMContentLoaded', () => document.getElementById('menu').insertAdjacentHTML('beforeend', '<a href="/admin">Admin</a>'));
 
 document.addEventListener('click', e => {
   if (e.target.closest('.theme')) {

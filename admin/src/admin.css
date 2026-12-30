@@ -15,3 +15,5 @@
 .body--dark .rich .video-card { background: #20394f; }
 .body--dark .choice { background: #20394f; color: inherit; }
 .body--dark .choice.on { border-color: #8de6da; }
+
+@media (max-width: 760px) { .q-toolbar :is(.q-tab, a.q-btn) { padding-inline: 8px; } .q-toolbar a.q-btn { white-space: nowrap; } }

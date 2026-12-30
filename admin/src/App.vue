@@ -9,7 +9,7 @@
             <q-route-tab v-for="[to, label] in pages" :key="to" :to="to" :label="label"><q-badge v-if="to === '/messages' && unread" color="accent" floating>{{ unread }}</q-badge></q-route-tab>
           </q-tabs>
           <q-space />
-          <q-btn flat no-caps label="View site" href="/" target="_blank" class="gt-xs" />
+          <q-btn v-for="[href, label] in links" :key="href" flat no-caps :label="label" :href="href" target="_blank" class="gt-xs" />
           <q-btn flat round :icon="$q.dark.isActive ? 'light_mode' : 'dark_mode'" :aria-label="$q.dark.isActive ? 'Light mode' : 'Dark mode'" @click="switchDark" />
           <q-btn flat round icon="logout" aria-label="Sign out" @click="signOut" />
         </q-toolbar>
@@ -18,7 +18,7 @@
         <q-list>
           <q-item v-for="[to, label] in pages" :key="to" :to="to" @click="menu = false"><q-item-section>{{ label }}</q-item-section>
             <q-item-section v-if="to === '/messages' && unread" side><q-badge color="accent">{{ unread }}</q-badge></q-item-section></q-item>
-          <q-item clickable tag="a" href="/" target="_blank"><q-item-section>View site</q-item-section></q-item>
+          <q-item v-for="[href, label] in links" :key="href" clickable tag="a" :href="href" target="_blank"><q-item-section>{{ label }}</q-item-section></q-item>
         </q-list>
       </q-drawer>
       <q-page-container>
@@ -61,11 +61,12 @@ import { switchDark } from './dark.js';
 import { signInWithPasskey, supported } from './passkeys.js';
 
 const pages = [['/posts', 'Posts'], ['/images', 'Images'], ['/messages', 'Messages'], ['/passkeys', 'Passkeys']];
+const links = [['https://stats.ccb-technologies.co.ke/websites/832a273a-007e-4dbe-82bb-af6bedf2be38', 'Statistics'], ['/', 'View site']];
 const menu = ref(false), user = ref(''), password = ref(''), code = ref(''), pending = ref(''), sentTo = ref(''), busyKey = ref(false), busy = ref(false), unread = ref(0), email = ref(false);
 
 async function status() {
   const s = await api('GET', '/status').catch(() => null);
-  if (s) { unread.value = s.unread; email.value = s.email; signedIn.value = true; }
+  if (s) { unread.value = s.unread; email.value = s.email; signedIn.value = true; localStorage.setItem('editor', '1'); } // the public pages then show a link to here
 }
 async function signIn() {
   busy.value = true;
@@ -86,7 +87,7 @@ async function passkey() {
   try { if (await signInWithPasskey()) await status(); } catch { /* shown by api() */ }
   busyKey.value = false;
 }
-async function signOut() { await api('POST', '/logout').catch(() => {}); signedIn.value = false; }
+async function signOut() { await api('POST', '/logout').catch(() => {}); localStorage.removeItem('editor'); signedIn.value = false; }
 onMounted(status);
 </script>
 

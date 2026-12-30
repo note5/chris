@@ -78,7 +78,7 @@ ${head}
 <main id="main">${body}</main>
 <footer>
   <p>© ${new Date().getFullYear()} Christopher Bartonjo</p>
-  <p><a href="/ChristopherBartonjoResume.pdf">CV (PDF)</a> <a href="/feed.xml">RSS feed</a> <a href="/admin" rel="nofollow">Admin</a></p>
+  <p><a href="/ChristopherBartonjoResume.pdf">CV (PDF)</a> <a href="/feed.xml">RSS feed</a></p>
 </footer>
 </body>
 </html>`;
