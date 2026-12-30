@@ -27,7 +27,7 @@
     <q-page-container v-else-if="signedIn === false">
       <q-page class="flex flex-center bg-primary">
         <q-form class="bg-white q-pa-lg rounded-borders" style="width: 320px" @submit="signIn">
-          <img src="/favicon.svg" alt="CCB Technologies" height="48" class="q-mb-md">
+          <img src="/favicon.svg" alt="" height="48" class="q-mb-md">
           <template v-if="!pending">
             <q-input v-model="user" label="Username or email" autocomplete="username" autocapitalize="none" spellcheck="false" outlined autofocus class="q-mb-sm" />
             <q-input v-model="password" type="password" label="Password" autocomplete="current-password" outlined />

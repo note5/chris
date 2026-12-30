@@ -50,7 +50,7 @@ function page({ title, description, path, image, type = 'website', head = '', no
 ${description ? html`<meta name="description" content="${description}"><meta property="og:description" content="${description}">` : ''}
 ${noindex ? raw('<meta name="robots" content="noindex">') : html`<link rel="canonical" href="${SITE}${path}"><meta property="og:url" content="${SITE}${path}">`}
 <meta property="og:title" content="${title}"><meta property="og:type" content="${type}">
-<meta property="og:image" content="${SITE}${image ?? '/share.png'}"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="${SITE}${image ?? '/share.png?v=2'}"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#102c45">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="alternate" type="application/rss+xml" title="Christopher Bartonjo" href="/feed.xml">
@@ -63,7 +63,7 @@ ${head}
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
-  <a class="logo" href="/"><img src="/favicon.svg" alt="" width="47" height="40"><span>CCB Technologies</span></a>
+  <a class="logo" href="/"><img src="/favicon.svg" alt="Christopher Bartonjo, home" width="47" height="40"></a>
   <nav aria-label="Main">
     <a href="/#work">Work</a><a href="/#experience">Experience</a><a href="/#skills">Skills</a><a href="/blog">Blog</a><a href="/#contact">Contact</a>
   </nav>

@@ -85,7 +85,7 @@ export function signIn({ db, adminHost, hostOf, ip, limiter, sendCode, secureCoo
   const list = () => db.prepare('SELECT id, name, created_at, used_at FROM passkeys ORDER BY created_at').all();
   mine.get('/passkeys', c => c.json(list()));
   mine.post('/passkeys/options', async c => {
-    const options = await generateRegistrationOptions({ rpName: 'CCB Technologies', rpID: site(c).id, userName: 'editor', userID: new Uint8Array(sha('editor')), attestationType: 'none',
+    const options = await generateRegistrationOptions({ rpName: 'Christopher Bartonjo', rpID: site(c).id, userName: 'editor', userID: new Uint8Array(sha('editor')), attestationType: 'none',
       excludeCredentials: list().map(({ id }) => ({ id })), authenticatorSelection: { residentKey: 'required', userVerification: 'required' } });
     return c.json({ id: challenges.put({ challenge: options.challenge, use: 'add' }), options });
   });
