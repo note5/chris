@@ -14,7 +14,8 @@ if (env.EMAIL_HOST && env.EMAIL_USERNAME && env.EMAIL_PASSWORD) {
   const port = Number(env.EMAIL_PORT || 587), from = env.EMAIL_FROM || env.EMAIL_USERNAME;
   const smtp = nodemailer.createTransport({ host: env.EMAIL_HOST, port, secure: port === 465, requireTLS: port !== 465, connectionTimeout: 15000, socketTimeout: 20000,
     auth: { user: env.EMAIL_USERNAME, pass: env.EMAIL_PASSWORD } });
-  sendCode = (to, code) => smtp.sendMail({ from, to, subject: `Sign-in code ${code}`,
+  sendCode = (to, code, use) => smtp.sendMail(use === 'reset' ? { from, to, subject: `Password reset code ${code}`,
+    text: `Your code to set a new password is ${code}\n\nIt works once and for 10 minutes.\nIf you didn't ask for it, ignore this email. Your password stays the same.\n` } : { from, to, subject: `Sign-in code ${code}`,
     text: `Your sign-in code is ${code}\n\nIt works once and for 10 minutes.\nIf you didn't just try to sign in, someone knows your password: change it.\n` });
   if (env.MAIL_TO) sendMail = m => smtp.sendMail({
     from, to: env.MAIL_TO, replyTo: { name: m.name, address: m.email },

@@ -10,7 +10,7 @@ Live at https://ccb-technologies.co.ke.
 ## Write a post
 
 Go to https://ccb-technologies.co.ke/admin. Sign in with `ADMIN_USER` (or `ADMIN_EMAIL`) and `ADMIN_PASSWORD` from `.env` in this folder, then the code sent to `ADMIN_EMAIL`.
-Or add a passkey on the Passkeys page once, and sign in with Touch ID, Face ID or the device PIN alone.
+Or add a passkey on the Account page once, and sign in with Touch ID, Face ID or the device PIN alone.
 If email or that address is down: `ssh -N -L 8200:127.0.0.1:8200 "$(cat .deploy-host)"`, then http://localhost:8200/admin, where the password alone is enough.
 
 Drag, paste or upload pictures anywhere in the text, also in the middle of a sentence. Several next to each other become a row. Click one to place it (full, wide, left or right with text beside it, in the sentence) and to add a caption.
@@ -18,7 +18,7 @@ The files go to the server and the post only holds links. The Images page shows 
 
 Posts are stored as Markdown. A picture is `![description](/images/x.webp "caption"){right small}` and a video is `youtube:VIDEO_ID` on its own line.
 
-`/admin` is https only, up to the server. To change the username or the password (12 characters or more), edit `.env` and run `bash deploy/deploy.sh`. `.env` is not in git. Put the value in single quotes if it has `#` or spaces.
+`/admin` is https only, up to the server. Change the password (12 characters or more) on the Account page, or with "Forgot password?" on the sign-in page, which emails a code to `ADMIN_EMAIL`. A deploy keeps it. To change the username, or to set the password from the Mac, edit `.env` and run `bash deploy/deploy.sh`: `.env` is only used when it has changed since the last deploy. `.env` is not in git. Put the value in single quotes if it has `#` or spaces.
 
 ## Content list
 

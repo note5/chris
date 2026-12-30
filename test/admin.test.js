@@ -149,3 +149,43 @@ test('the content list takes the blog state from the post and keeps the rest', a
   assert.equal((await call('DELETE', '/topics/' + t.id))[0], 200);
   assert.deepEqual((await list()).map(t => [t.id, t.pieces.blog.status]), [[null, 'live']]);
 });
+
+test('the password can be changed in the editor, and a deploy with the same .env keeps it', async () => {
+  const { useLogin, checkLogin } = await import('../app/db.js');
+  const s = site(), other = await s.login(), cookie = await s.login(), old = 'correct horse battery', fresh = 'a brand new password';
+  const go = (json, cookie) => s.call('POST', '/api/admin/password', { cookie, json }), status = async cookie => (await s.call('GET', '/api/admin/posts', { cookie })).status;
+  assert.equal((await go({ current: old, password: fresh })).status, 401);
+  assert.equal((await go({ current: 'nope', password: fresh }, cookie)).status, 403);
+  assert.equal((await go({ current: old, password: 'short' }, cookie)).status, 400);
+  assert.equal(await status(other), 200); // nothing changed yet
+  const r = await go({ current: old, password: fresh }, cookie);
+  assert.equal(r.status, 200);
+  assert.deepEqual([await status(other), await status(cookie), await status(r.headers.get('set-cookie').split(';')[0])], [401, 401, 200]);
+  assert.equal(useLogin(s.db, 'chris', old, 'me@example.com'), false);
+  assert.deepEqual([checkLogin(s.db, 'chris', fresh), checkLogin(s.db, 'chris', old)], [true, false]);
+  assert.equal(useLogin(s.db, 'chris', 'changed in the file', 'me@example.com'), true); // an edited .env wins
+  assert.equal(checkLogin(s.db, 'chris', 'changed in the file'), true);
+});
+
+test('a forgotten password is reset with a code by email, and a wrong name gets the same answer but no email', async () => {
+  const { checkLogin } = await import('../app/db.js');
+  const mails = [], s = site({ sendCode: async (...m) => { mails.push(m); } }), fresh = 'a brand new password', cookie = await s.login();
+  const post = (p, json, visitor = '203.0.113.9') => s.call('POST', '/api/admin' + p, { host: PUBLIC, json, 'cf-connecting-ip': visitor });
+  const wrong = await post('/login/forgot', { user: 'admin' }), right = await post('/login/forgot', { user: 'Chris' });
+  const [a, b] = [await wrong.json(), await right.json()];
+  assert.deepEqual([wrong.status, right.status, Object.keys(a), Object.keys(b), mails.length, mails[0][0], mails[0][2]], [200, 200, ['pending'], ['pending'], 1, 'me@example.com', 'reset']);
+  const code = mails[0][1];
+  assert.equal((await post('/login/code', { pending: b.pending, code })).status, 400); // a reset code does not sign in
+  assert.equal((await post('/login/reset', { pending: a.pending, code, password: fresh })).status, 401);
+  assert.equal((await post('/login/reset', { pending: b.pending, code, password: 'short' })).status, 400);
+  assert.equal((await post('/login/reset', { pending: b.pending, code: code === '000000' ? '1' : '000000', password: fresh })).status, 401);
+  assert.equal(checkLogin(s.db, 'chris', 'correct horse battery'), true);
+  const r = await post('/login/reset', { pending: b.pending, code, password: fresh });
+  assert.deepEqual([r.status, checkLogin(s.db, 'chris', fresh), (await s.call('GET', '/api/admin/posts', { cookie })).status], [200, true, 401]);
+  assert.equal((await s.call('GET', '/api/admin/posts', { host: PUBLIC, cookie: r.headers.get('set-cookie').split(';')[0] })).status, 200);
+  assert.equal((await post('/login/reset', { pending: b.pending, code, password: fresh + '2' })).status, 400); // works once
+  for (let i = 0; i < 4; i++) await post('/login/forgot', { user: 'chris' }, '203.0.113.10');
+  assert.equal((await post('/login/forgot', { user: 'chris' }, '203.0.113.10')).status, 429);
+  assert.equal((await post('/login', { user: 'chris', password: fresh }, '203.0.113.11')).status, 200); // signing in still works
+  assert.equal((await site().call('POST', '/api/admin/login/forgot', { json: { user: 'chris' } })).status, 503);
+});

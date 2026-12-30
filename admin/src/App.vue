@@ -33,11 +33,27 @@
       <q-page class="flex flex-center navy">
         <q-form class="signin" @submit="signIn">
           <img src="/favicon.svg" alt="" height="64">
-          <template v-if="!pending">
+          <template v-if="forgot">
+            <template v-if="!pending">
+              <p class="text-center">A code to set a new password goes to your email.</p>
+              <field v-model="user" label="Username or email" autocomplete="username" autocapitalize="none" spellcheck="false" dark color="mint" autofocus />
+              <q-btn type="submit" unelevated color="mint" no-caps label="Email me a code" class="full-width q-mt-lg" :loading="busy" :disable="!user" />
+            </template>
+            <template v-else>
+              <p class="text-center">If that name is right, a code is on its way to your email.</p>
+              <field v-model="code" label="Code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dark color="mint" autofocus />
+              <field v-model="password" label="New password" type="password" autocomplete="new-password" hint="12 characters or more" dark color="mint" />
+              <field v-model="again" label="New password again" type="password" autocomplete="new-password" :error="!!again && again !== password" error-message="The two are not the same" dark color="mint" />
+              <q-btn type="submit" unelevated color="mint" no-caps label="Set password and sign in" class="full-width q-mt-lg" :loading="busy" :disable="code.trim().length !== 6 || password.length < 12 || again !== password" />
+            </template>
+            <q-btn flat no-caps label="Back" class="full-width q-mt-sm" @click="restart(false)" />
+          </template>
+          <template v-else-if="!pending">
             <field v-model="user" label="Username or email" autocomplete="username" autocapitalize="none" spellcheck="false" dark color="mint" autofocus />
             <field v-model="password" label="Password" type="password" autocomplete="current-password" dark color="mint" />
             <q-btn type="submit" unelevated color="mint" no-caps label="Continue" class="full-width q-mt-lg" :loading="busy" :disable="!user || !password" />
             <q-btn v-if="supported" flat no-caps icon="key" label="Sign in with a passkey" class="full-width q-mt-sm" :loading="busyKey" @click="passkey" />
+            <q-btn flat no-caps label="Forgot password?" class="full-width" @click="restart(true)" />
           </template>
           <template v-else>
             <p class="text-center">Code sent to {{ sentTo }}</p>
@@ -53,23 +69,30 @@
 
 <script setup>
 import { onMounted, ref } from 'vue';
+import { Notify } from 'quasar';
 import { api, signedIn } from './api.js';
 import Field from './Field.vue';
 import { switchDark } from './dark.js';
 import { signInWithPasskey, supported } from './passkeys.js';
 
-const pages = [['/content', 'Content'], ['/posts', 'Posts'], ['/images', 'Images'], ['/messages', 'Messages'], ['/passkeys', 'Passkeys']];
+const pages = [['/content', 'Content'], ['/posts', 'Posts'], ['/images', 'Images'], ['/messages', 'Messages'], ['/account', 'Account']];
 const links = [['https://stats.ccb-technologies.co.ke/websites/832a273a-007e-4dbe-82bb-af6bedf2be38', 'Statistics'], ['/', 'View site']];
-const menu = ref(false), user = ref(''), password = ref(''), code = ref(''), pending = ref(''), sentTo = ref(''), busyKey = ref(false), busy = ref(false), unread = ref(0), email = ref(false);
+const menu = ref(false), user = ref(''), password = ref(''), code = ref(''), pending = ref(''), sentTo = ref(''), busyKey = ref(false), busy = ref(false), forgot = ref(false), again = ref(''), unread = ref(0), email = ref(false);
 
 async function status() {
   const s = await api('GET', '/status').catch(() => null);
   if (s) { unread.value = s.unread; email.value = s.email; signedIn.value = true; localStorage.setItem('editor', '1'); } // the public pages then show a link to here
 }
+function restart(f) { forgot.value = f; pending.value = password.value = again.value = code.value = ''; }
 async function signIn() {
   busy.value = true;
   try {
-    if (pending.value) await api('POST', '/login/code', { pending: pending.value, code: code.value });
+    if (forgot.value) {
+      if (!pending.value) { password.value = ''; pending.value = (await api('POST', '/login/forgot', { user: user.value })).pending; busy.value = false; return; }
+      await api('POST', '/login/reset', { pending: pending.value, code: code.value, password: password.value });
+      restart(false);
+      Notify.create({ type: 'positive', message: 'Password changed. Other devices are signed out.' });
+    } else if (pending.value) await api('POST', '/login/code', { pending: pending.value, code: code.value });
     else {
       const r = await api('POST', '/login', { user: user.value, password: password.value });
       password.value = code.value = '';

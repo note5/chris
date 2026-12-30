@@ -5,5 +5,5 @@ import { openDb, useLogin } from './db.js';
 
 try {
   const { user, password, email } = JSON.parse(readFileSync(0, 'utf8'));
-  console.log(useLogin(openDb(join(process.env.DATA_DIR ?? './data', 'site.db')), user, password, email) ? 'Sign-in changed. Everyone is signed out.' : 'Sign-in unchanged.');
+  console.log(useLogin(openDb(join(process.env.DATA_DIR ?? './data', 'site.db')), user, password, email) ? 'Sign-in changed. Everyone is signed out.' : 'Sign-in unchanged (.env is the same as last time).');
 } catch (e) { console.error(e.message); process.exit(1); }

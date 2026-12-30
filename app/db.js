@@ -29,17 +29,28 @@ const put = (db, key, value) => db.prepare('INSERT INTO settings VALUES (?, ?) O
 const get = (db, key) => db.prepare('SELECT value FROM settings WHERE key = ?').get(key)?.value;
 const plain = user => user.trim().toLowerCase();
 
-// Sets the username and password only when they differ, so sessions survive a restart. Returns whether they changed.
+const hash = (secret, salt = randomBytes(16)) => `${salt.toString('hex')}:${scryptSync(secret, salt, 64).toString('hex')}`;
+const matches = (secret, stored) => timingSafeEqual(Buffer.from(hash(secret, Buffer.from(stored.split(':')[0], 'hex'))), Buffer.from(stored));
+
+export const SHORTEST = 12;
+export function setPassword(db, password) {
+  if (typeof password !== 'string' || password.length < SHORTEST || password.length > 500) throw new Error(`A password needs at least ${SHORTEST} characters.`);
+  put(db, 'password', hash(password));
+  db.exec('DELETE FROM sessions'); // a new password signs everyone out
+}
+
+// Takes the username and password from .env, but only when .env itself has changed since the last time.
+// So a restart keeps the sessions, and a deploy keeps a password that was set in the editor. Returns whether they changed.
 export function useLogin(db, user, password, email = '') {
   if (!plain(user) || user.includes(':')) throw new Error('ADMIN_USER is missing or has a ":" in it.');
-  if (password.length < 12) throw new Error('ADMIN_PASSWORD needs at least 12 characters.');
+  if (password.length < SHORTEST) throw new Error(`ADMIN_PASSWORD needs at least ${SHORTEST} characters.`);
   put(db, 'email', plain(email)); // sign-in codes go here
-  if (checkLogin(db, user, password)) return false;
-  const salt = randomBytes(16);
-  put(db, 'user', plain(user));
-  put(db, 'password', `${salt.toString('hex')}:${scryptSync(password, salt, 64).toString('hex')}`);
-  db.exec('DELETE FROM sessions'); // a new sign-in signs everyone out
-  return true;
+  const env = `${plain(user)}:${password}`, last = get(db, 'from_env');
+  if (last && matches(env, last)) return false;
+  const same = checkLogin(db, user, password);
+  if (!same) { put(db, 'user', plain(user)); setPassword(db, password); }
+  put(db, 'from_env', hash(env));
+  return !same;
 }
 
 export const loginEmail = db => get(db, 'email') ?? '';
@@ -48,10 +59,11 @@ export const loginEmail = db => get(db, 'email') ?? '';
 export function checkLogin(db, user, password) {
   const name = get(db, 'user'), stored = get(db, 'password');
   if (!name || !stored) return false;
-  const [salt, hash] = stored.split(':').map(x => Buffer.from(x, 'hex'));
-  const right = timingSafeEqual(scryptSync(password, salt, 64), hash); // also done for a wrong name, so the time tells nothing
-  return [name, loginEmail(db)].includes(plain(user) || '-') && right;
+  const right = matches(password, stored); // also done for a wrong name, so the time tells nothing
+  return isUser(db, user) && right;
 }
+export const checkPassword = (db, password) => typeof password === 'string' && password.length <= 500 && checkLogin(db, get(db, 'user') ?? '', password);
+export const isUser = (db, user) => [get(db, 'user'), loginEmail(db)].includes(plain(user) || '-');
 
 export const SESSION_DAYS = 14;
 export function newSession(db) {

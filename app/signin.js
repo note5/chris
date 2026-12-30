@@ -29,9 +29,10 @@ function waiting(ms, max = 200) {
 
 export function signIn({ db, adminHost, hostOf, ip, limiter, sendCode, secureCookie }) {
   const open = new Hono(), mine = new Hono(); // before and after signing in
-  const codes = waiting(10 * 6e4), challenges = waiting(2 * 6e4);
+  const codes = waiting(10 * 6e4), resets = waiting(10 * 6e4), challenges = waiting(2 * 6e4);
   // Wrong tries are counted per visitor and in all; the tunnel is not held up by strangers' tries.
   const tries = limiter(5, 15 * 6e4), allTries = limiter(200, 36e5), sent = limiter(6, 36e5);
+  const asked = limiter(4, 36e5), allResets = limiter(10, 36e5); // reset codes have their own limits, so a stranger asking for them cannot block signing in
   const blocked = c => !tries(ip(c), true) || (ip(c) !== 'local' && !allTries('all', true));
   const wrong = (c, error) => { tries(ip(c)); if (ip(c) !== 'local') allTries('all'); return c.json({ error }, 401); };
   const tooMany = c => c.json({ error: 'Too many tries. Wait 15 minutes.' }, 429);
@@ -62,6 +63,36 @@ export function signIn({ db, adminHost, hostOf, ip, limiter, sendCode, secureCoo
     if (typeof code !== 'string' || !sha(code.trim()).equals(wait.hash)) { if (!--wait.left) codes.drop(pending); return wrong(c, 'Wrong code'); }
     codes.drop(pending);
     return done(c);
+  });
+
+  // A forgotten password: a code by email, then a new password. The answer is the same for a wrong name.
+  open.post('/login/forgot', async c => {
+    if (blocked(c)) return tooMany(c);
+    const { user } = await read(c), to = auth.loginEmail(db), code = String(randomInt(1e6)).padStart(6, '0');
+    if (!sendCode || !to) return c.json({ error: 'Email is not set up, so no code can be sent.' }, 503);
+    if (!asked(ip(c))) return c.json({ error: 'Too many codes asked for. Wait an hour or use a passkey.' }, 429);
+    const right = typeof user === 'string' && auth.isUser(db, user) && allResets('all');
+    if (right) Promise.resolve(sendCode(to, code, 'reset')).catch(e => console.error('reset code not sent:', e.code ?? e.name));
+    return c.json({ pending: resets.put({ hash: right ? sha(code) : randomBytes(32), left: 5 }) });
+  });
+  open.post('/login/reset', async c => {
+    if (blocked(c)) return tooMany(c);
+    const { pending, code, password } = await read(c), wait = resets.get(pending);
+    if (!wait) return c.json({ error: 'That code has expired. Ask for a new one.', expired: true }, 400);
+    if (typeof password !== 'string' || password.length < auth.SHORTEST) return c.json({ error: `A password needs at least ${auth.SHORTEST} characters.` }, 400); // does not use up a try
+    if (typeof code !== 'string' || !sha(code.trim()).equals(wait.hash)) { if (!--wait.left) resets.drop(pending); return wrong(c, 'Wrong code'); }
+    return change(c, password);
+  });
+  const change = (c, password) => {
+    try { auth.setPassword(db, password); } catch (e) { return c.json({ error: e.message }, 400); }
+    codes.clear(); resets.clear();
+    return done(c); // this browser stays signed in, the others are signed out
+  };
+  mine.post('/password', bodyLimit({ maxSize: 16384 }), async c => {
+    if (blocked(c)) return tooMany(c);
+    const { current, password } = await read(c);
+    if (!auth.checkPassword(db, current)) { wrong(c); return c.json({ error: 'The current password is wrong.' }, 403); }
+    return change(c, password);
   });
 
   open.post('/passkey/options', async c => {

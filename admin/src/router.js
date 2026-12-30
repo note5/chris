@@ -14,7 +14,8 @@ export const router = createRouter({
     { path: '/content', component: Content, meta: { title: 'Content' }, children: [{ path: ':id(\\d+|new)', component: { render: () => null } }] },
     { path: '/images', component: Images, meta: { title: 'Images' } },
     { path: '/messages', component: Messages, meta: { title: 'Messages' } },
-    { path: '/passkeys', component: Account, meta: { title: 'Passkeys' } },
+    { path: '/account', component: Account, meta: { title: 'Account' } },
+    { path: '/passkeys', redirect: '/account' },
     { path: '/:rest(.*)*', redirect: '/posts' },
   ],
 });
