@@ -70,7 +70,7 @@ ${head}
 </header>
 <main id="main">${body}</main>
 <footer>
-  <p>© ${new Date().getFullYear()} Christopher Bartonjo, Ngong Town, Kenya</p>
+  <p>© ${new Date().getFullYear()} Christopher Bartonjo</p>
   <p><a href="/ChristopherBartonjoResume.pdf">CV (PDF)</a> <a href="/feed.xml">RSS feed</a></p>
 </footer>
 </body>
@@ -83,9 +83,8 @@ const entry = p => html`<li><time datetime="${p.published_at}">${date(p.publishe
 export function home(posts) {
   return page({
     title: 'Christopher Bartonjo - Mechatronic Engineer & Full Stack Developer', path: '/',
-    description: 'Christopher Bartonjo, mechatronic engineer and full stack developer in Kenya. Circuit boards, firmware, IoT platforms, web and GIS applications.',
-    head: jsonLd({ '@context': 'https://schema.org', ...me, jobTitle: 'Mechatronic Engineer and Full Stack Developer', email: EMAIL,
-      address: { '@type': 'PostalAddress', addressLocality: 'Ngong', addressCountry: 'KE' } }),
+    description: 'Christopher Bartonjo, mechatronic engineer and full stack developer. Circuit boards, firmware, IoT platforms, web and GIS applications.',
+    head: jsonLd({ '@context': 'https://schema.org', ...me, jobTitle: 'Mechatronic Engineer and Full Stack Developer', email: EMAIL }),
   }, html`
 <section class="hero">${mark}
   <h1>Christopher Bartonjo</h1>
@@ -102,8 +101,7 @@ export function home(posts) {
       <p>I run an independent engineering consultancy and take on hardware, software, or both.</p>
     </div>
     <dl>
-      <div><dt>Based in</dt><dd>Ngong Town, Kenya</dd></div>
-      <div><dt>Academic background</dt><dd>MSc Artificial Intelligence (ongoing)<br>BSc Mechatronic Engineering</dd></div>
+      <div><dt>Academic background</dt><dd>MSc Artificial Intelligence<br>BSc Mechatronic Engineering</dd></div>
     </dl>
   </div>
 </section>
