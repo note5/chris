@@ -20,7 +20,7 @@
 		reverse_proxy umami:3000
 	}
 
-	# The site itself. It answers 404 for /admin on the public name (README.md).
+	# The site itself, with the editor at /admin.
 	handle {
 		reverse_proxy app:8000
 	}

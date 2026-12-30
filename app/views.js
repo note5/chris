@@ -32,9 +32,12 @@ renderer: { paragraph({ tokens }) {
   return block ? out + '\n' : `<p>${out}</p>\n`;
 } } });
 // A line with only "youtube:VIDEO_ID" becomes the video. With a time after it, the post says when the video is out until then.
-export const markdown = s => marked.parse(s.replace(/^youtube:([\w-]{11})(?: (\S+))?[ \t]*$/gm, (_, id, from) => new Date(from) > new Date()
+// size(id) gives a picture's width and height, so the page does not jump while it loads.
+const sized = (s, size) => s.replace(/ src="\/images\/([\w-]+)\.webp"/g, (src, id) => { const at = size(id); return at ? `${src} width="${at.width}" height="${at.height}"` : src; });
+export const markdown = (s, size = () => null) => sized(marked.parse(s.replace(/^youtube:([\w-]{11})(?: (\S+))?[ \t]*$/gm, (_, id, from) => new Date(from) > new Date()
   ? `\n*The video for this post comes out on ${date(from)}.*\n`
-  : `\n<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="Video" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>\n`)).replace(/<img /g, '<img loading="lazy" ');
+  : `\n<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="Video" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>\n`)).replace(/<img /g, '<img loading="lazy" '), size);
+const firstPicture = body => /!\[[^\]]*\]\((\/images\/[\w-]+\.webp)/.exec(body)?.[1];
 const minutes = body => Math.max(1, Math.round(body.split(/\s+/).length / 220));
 const jsonLd = o => raw(`<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`);
 const xml = s => String(s).replace(/[&<>"']/g, x => `&#${x.charCodeAt(0)};`);
@@ -50,13 +53,14 @@ function page({ title, description, path, image, type = 'website', head = '', no
 ${description ? html`<meta name="description" content="${description}"><meta property="og:description" content="${description}">` : ''}
 ${noindex ? raw('<meta name="robots" content="noindex">') : html`<link rel="canonical" href="${SITE}${path}"><meta property="og:url" content="${SITE}${path}">`}
 <meta property="og:title" content="${title}"><meta property="og:type" content="${type}">
-<meta property="og:image" content="${SITE}${image ?? '/share.png?v=2'}"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="${SITE}${image ?? '/share.png?v=3'}"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#102c45">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="alternate" type="application/rss+xml" title="Christopher Bartonjo" href="/feed.xml">
 <link rel="preload" href="/fonts/franklin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css?v=${version}">
 ${head}
+<script src="/menu.js?v=${version}" defer></script>
 <script src="/umami/script.js" data-website-id="832a273a-007e-4dbe-82bb-af6bedf2be38" data-domains="ccb-technologies.co.ke" data-performance="true" defer></script>
 <script src="/umami/recorder.js" data-website-id="832a273a-007e-4dbe-82bb-af6bedf2be38" defer></script>
 </head>
@@ -64,32 +68,34 @@ ${head}
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="logo" href="/"><img src="/favicon.svg" alt="Christopher Bartonjo, home" width="87" height="74"></a>
-  <nav aria-label="Main">
+  <button class="menu" type="button" popovertarget="menu" aria-label="Menu"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+  <nav id="menu" popover aria-label="Main">
+    <button class="menu" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Close menu"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     <a href="/#work">Work</a><a href="/#experience">Experience</a><a href="/#skills">Skills</a><a href="/blog">Blog</a><a href="/#contact">Contact</a>
   </nav>
 </header>
 <main id="main">${body}</main>
 <footer>
   <p>© ${new Date().getFullYear()} Christopher Bartonjo</p>
-  <p><a href="/ChristopherBartonjoResume.pdf">CV (PDF)</a> <a href="/feed.xml">RSS feed</a></p>
+  <p><a href="/ChristopherBartonjoResume.pdf">CV (PDF)</a> <a href="/feed.xml">RSS feed</a> <a href="/admin" rel="nofollow">Admin</a></p>
 </footer>
 </body>
 </html>`;
 }
 
 const linked = (name, link) => link ? html`<a href="${link}" rel="noopener">${name}</a>` : name;
-const entry = p => html`<li><time datetime="${p.published_at}">${date(p.published_at)}</time><div><h3><a href="/blog/${p.slug}">${p.title}</a></h3><p>${p.summary}</p></div></li>`;
+const entry = (p, h) => html`<li><time datetime="${p.published_at}">${date(p.published_at)}</time><div><${h}><a href="/blog/${p.slug}">${p.title}</a></${h}><p>${p.summary}</p></div></li>`;
 
 export function home(posts) {
   return page({
-    title: 'Christopher Bartonjo - Mechatronic Engineer & Full Stack Developer', path: '/',
-    description: 'Christopher Bartonjo, mechatronic engineer and full stack developer. Circuit boards, firmware, IoT platforms, web and GIS applications.',
-    head: jsonLd({ '@context': 'https://schema.org', ...me, jobTitle: 'Mechatronic Engineer and Full Stack Developer', email: EMAIL }),
+    title: 'Christopher Bartonjo - Mechatronic Engineer, Full Stack & AI', path: '/',
+    description: 'Christopher Bartonjo, mechatronic engineer, full stack and AI developer. Circuit boards, firmware, IoT platforms, AI, web and GIS applications.',
+    head: jsonLd({ '@context': 'https://schema.org', ...me, jobTitle: 'Mechatronic Engineer, Full Stack and AI Developer', email: EMAIL }),
   }, html`
 <section class="hero"><div class="copy">
   <h1>Christopher Bartonjo</h1>
-  <p class="role">Mechatronic engineer and full stack developer</p>
-  <p class="say">I design circuit boards and firmware, build the backends and dashboards that use their data, and deliver GIS platforms for land and the environment.</p>
+  <p class="role">Mechatronic engineer, full stack and AI developer</p>
+  <p class="say">I design circuit boards and firmware, build the backends and dashboards that use their data, put AI models into production, and deliver GIS platforms for land and the environment.</p>
   <p class="acts"><a class="btn" href="#contact">Get in touch</a><a href="/ChristopherBartonjoResume.pdf">Read my CV</a></p>
   ${mark}</div></section>
 
@@ -126,7 +132,7 @@ export function home(posts) {
 
 ${posts.length ? html`<section class="band" id="writing">
   <h2>Blog</h2>
-  <div><ul class="rows posts">${posts.map(entry)}</ul><p class="after"><a href="/blog">All posts</a></p></div>
+  <div><ul class="rows posts">${posts.map(p => entry(p, 'h3'))}</ul><p class="after"><a href="/blog">All posts</a></p></div>
 </section>` : ''}
 
 <section class="deep" id="contact">
@@ -149,18 +155,20 @@ ${posts.length ? html`<section class="band" id="writing">
 </section>`);
 }
 
-export const blog = posts => page({ title: 'Blog - Christopher Bartonjo', path: '/blog', description: 'Notes by Christopher Bartonjo on electronics, firmware, IoT and software.' }, html`
+export const blog = posts => page({ title: 'Blog - Christopher Bartonjo', path: '/blog', description: 'Notes by Christopher Bartonjo on electronics, firmware, IoT and software.',
+  head: jsonLd({ '@context': 'https://schema.org', '@type': 'Blog', name: 'Blog - Christopher Bartonjo', url: SITE + '/blog', author: me }) }, html`
 <section class="title"><h1>Blog</h1><p>Notes on electronics, firmware, IoT and software.</p></section>
-<section class="list">${posts.length ? html`<ul class="rows posts">${posts.map(entry)}</ul>` : html`<p>The first post is on its way.</p>`}</section>`);
+<section class="list">${posts.length ? html`<ul class="rows posts">${posts.map(p => entry(p, 'h2'))}</ul>` : html`<p>The first post is on its way.</p>`}</section>`);
 
-export const post = p => page({
-  title: `${p.title} - Christopher Bartonjo`, path: `/blog/${p.slug}`, description: p.summary, image: p.cover, type: 'article',
+export const post = (p, size) => page({
+  title: p.title.length > 42 ? p.title : `${p.title} - Christopher Bartonjo`, // Google cuts longer ones
+  path: `/blog/${p.slug}`, description: p.summary, image: p.cover ?? firstPicture(p.body), type: 'article',
   head: html`<link rel="stylesheet" href="/prose.css?v=${version}">${jsonLd({ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: p.summary, datePublished: p.published_at,
-    dateModified: p.updated_at, author: me, mainEntityOfPage: `${SITE}/blog/${p.slug}`, ...(p.cover && { image: SITE + p.cover }) })}`,
+    dateModified: p.updated_at, author: me, mainEntityOfPage: `${SITE}/blog/${p.slug}`, image: SITE + (p.cover ?? firstPicture(p.body) ?? '/share.png') })}`,
 }, html`
 <article>
   <header class="title"><h1>${p.title}</h1><p><time datetime="${p.published_at}">${date(p.published_at)}</time>, ${minutes(p.body)} min read</p></header>
-  <div class="prose">${p.cover ? html`<img src="${p.cover}" alt="">` : ''}${raw(markdown(p.body))}
+  <div class="prose">${p.cover ? raw(sized(`<img src="${esc(p.cover)}" alt="${esc(p.title)}">`, size)) : ''}${raw(markdown(p.body, size))}
   <p class="end"><a href="/blog">All posts</a></p></div>
 </article>`);
 

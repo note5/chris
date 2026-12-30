@@ -1,5 +1,5 @@
 <template>
-  <div class="row items-center q-mb-md"><div class="text-h5 col">Images</div><q-toggle v-model="unused" label="Only unused" class="q-mr-md" />
+  <div class="row items-center q-mb-md"><div class="text-h5 col">Images</div><q-toggle :model-value="unused" @update:model-value="v => router.push({ query: v ? { unused: 1 } : {} })" label="Only unused" class="q-mr-md" />
     <q-btn color="primary" no-caps icon="upload" label="Upload" @click="fileEl.click()" /><input ref="fileEl" type="file" accept="image/*" multiple hidden @change="add"></div>
   <div class="row q-col-gutter-md">
     <div v-for="i in shown" :key="i.id" class="col-6 col-sm-4 col-md-3">
@@ -13,10 +13,11 @@
 
 <script setup>
 import { computed, onMounted, ref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { Dialog, Notify, copyToClipboard } from 'quasar';
 import { api, upload } from './api.js';
 
-const images = ref([]), fileEl = ref(), unused = ref(false);
+const images = ref([]), fileEl = ref(), route = useRoute(), router = useRouter(), unused = computed(() => 'unused' in route.query);
 const shown = computed(() => images.value.filter(i => !unused.value || !i.used.length));
 const load = async () => { images.value = await api('GET', '/images'); };
 async function add(e) { try { for (const f of e.target.files) await upload(f); } finally { e.target.value = ''; await load(); } }

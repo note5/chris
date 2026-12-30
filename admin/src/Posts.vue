@@ -1,8 +1,8 @@
 <template>
   <div v-if="!post">
-    <div class="row items-center q-mb-md"><div class="text-h5 col">Posts</div><q-btn color="primary" no-caps icon="add" label="New post" @click="open()" /></div>
+    <div class="row items-center q-mb-md"><div class="text-h5 col">Posts</div><q-btn color="primary" no-caps icon="add" label="New post" to="/posts/new" /></div>
     <q-list bordered separator class="rounded-borders">
-      <q-item v-for="p in posts" :key="p.id" clickable @click="open(p)">
+      <q-item v-for="p in posts" :key="p.id" :to="`/posts/${p.id}`">
         <q-item-section><q-item-label>{{ p.title }}</q-item-label><q-item-label caption>/blog/{{ p.slug }}</q-item-label></q-item-section>
         <q-item-section side><q-badge :color="state(p)[1]">{{ state(p)[0] }}</q-badge></q-item-section>
       </q-item>
@@ -12,7 +12,7 @@
 
   <div v-else @dragover.prevent @drop.prevent>
     <div class="row items-center q-gutter-sm q-mb-md">
-      <q-btn flat no-caps icon="arrow_back" label="Posts" @click="close" />
+      <q-btn flat no-caps icon="arrow_back" label="Posts" to="/posts" />
       <q-space />
       <q-btn v-if="post.id" flat no-caps color="negative" label="Delete" @click="remove" />
       <q-btn v-if="post.published" flat no-caps label="Unpublish" :disable="busy || !!uploading" @click="save(false)" />
@@ -29,7 +29,7 @@
         <q-btn outline no-caps color="primary" icon="image" :label="post.cover ? 'Change cover' : 'Add cover'" @click="fileEl.click()" />
         <q-btn v-if="post.cover" flat no-caps label="Remove cover" @click="post.cover = null" />
         <q-space />
-        <q-btn-toggle v-model="mode" no-caps unelevated toggle-color="primary" color="grey-3" text-color="primary" :disable="!!uploading" :options="[{ label: 'Write', value: 'write' }, { label: 'Markdown', value: 'markdown' }, { label: 'Preview', value: 'preview' }, { label: 'Phone preview', value: 'phone' }]" />
+        <q-btn-toggle :model-value="mode" no-caps unelevated toggle-color="primary" color="grey-3" text-color="primary" :disable="!!uploading" :options="[{ label: 'Write', value: 'write' }, { label: 'Markdown', value: 'markdown' }, { label: 'Preview', value: 'preview' }, { label: 'Phone preview', value: 'phone' }]" @update:model-value="v => router.push(view(v))" />
         <input ref="fileEl" type="file" accept="image/*" hidden @change="onCover">
       </div>
     </div>
@@ -40,12 +40,16 @@
 </template>
 
 <script setup>
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { onBeforeRouteLeave, onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { Dialog, Notify } from 'quasar';
 import { api, upload } from './api.js';
 import RichText from './RichText.vue';
 
-const posts = ref([]), post = ref(null), page = ref(''), mode = ref('write'), uploading = ref(0), busy = ref(false), bodyEl = ref(), fileEl = ref();
+const posts = ref([]), post = ref(null), page = ref(''), uploading = ref(0), busy = ref(false), bodyEl = ref(), fileEl = ref();
+const route = useRoute(), router = useRouter();
+const mode = computed(() => ['markdown', 'preview', 'phone'].includes(route.query.view) ? route.query.view : 'write');
+const view = v => ({ query: v === 'write' ? {} : { view: v } });
 let saved = '';
 
 const load = async () => { posts.value = await api('GET', '/posts'); };
@@ -59,31 +63,43 @@ function show(p) {
   post.value = { id: p?.id, title: p?.title ?? '', slug: p?.slug ?? '', summary: p?.summary ?? '', body: p?.body ?? '', cover: p?.cover ?? null, published: !!p?.published_at, when: local(p?.published_at) };
   saved = JSON.stringify(post.value);
 }
-const open = p => { mode.value = 'write'; show(p); };
-async function close() {
-  if (dirty() && !(await ask('Leave without saving your changes?', 'Leave'))) return;
-  post.value = null; await load();
+// The address decides which post is open
+watch(() => route.params.id, async id => {
+  if (id && id === String(post.value?.id)) return; // a new post that was just saved
+  post.value = null;
+  if (id === 'new') return show();
+  await load().catch(() => {});
+  if (!id || id !== route.params.id) return;
+  const p = posts.value.find(p => String(p.id) === id);
+  if (p) show(p); else { Notify.create('That post is not here.'); router.replace('/posts'); }
+}, { immediate: true });
+async function mayLeave(to) {
+  if (uploading.value) { Notify.create('Wait for the upload to finish.'); return false; }
+  return to.params.id === route.params.id && to.path === route.path || !dirty() || ask('Leave without saving your changes?', 'Leave');
 }
+onBeforeRouteUpdate(mayLeave);
+onBeforeRouteLeave(mayLeave);
 async function save(published) {
   busy.value = true;
   try {
     const { id, when, ...p } = post.value;
     if (when && when !== JSON.parse(saved).when) p.publish_at = new Date(when).toISOString();
     show(await api(id ? 'PUT' : 'POST', id ? `/posts/${id}` : '/posts', { ...p, published }));
+    if (!id) await router.replace({ path: `/posts/${post.value.id}`, query: route.query });
     Notify.create({ type: 'positive', message: !published ? 'Saved as a draft.' : new Date(post.value.when) > new Date() ? 'Saved. It will go out at the time you set.' : 'Saved. It is on the site.' });
   } catch { /* shown by api() */ }
   busy.value = false;
 }
 async function remove() {
   if (!(await ask(`Delete "${post.value.title}"? This cannot be undone.`, 'Delete'))) return;
-  await api('DELETE', `/posts/${post.value.id}`); post.value = null; await load();
+  await api('DELETE', `/posts/${post.value.id}`); post.value = null; await router.replace('/posts');
 }
 async function onCover(e) {
   const [file] = e.target.files; e.target.value = '';
   if (file) post.value.cover = await upload(file);
 }
 function unsafe() {
-  mode.value = 'markdown';
+  router.replace(view('markdown'));
   Notify.create({ message: 'This post has something the visual editor would change, so it opened as Markdown.', timeout: 6000 });
 }
 async function addImages(files) {
@@ -97,13 +113,13 @@ async function addImages(files) {
 function onPaste(e) { if (e.clipboardData?.files.length) { e.preventDefault(); addImages(e.clipboardData.files); } }
 
 // The preview is the text in the site's own styles
-watch(mode, async m => {
-  if (m !== 'preview' && m !== 'phone') return;
+watch([mode, () => post.value?.id, () => !!post.value], async ([m]) => {
+  if (!post.value || m !== 'preview' && m !== 'phone') return;
   const { html } = await api('POST', '/preview', { body: post.value.body });
   page.value = `<!DOCTYPE html><html lang="en"><meta charset="utf-8"><base href="${location.origin}/"><link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/prose.css"><div class="prose">${html}</div>`;
 });
 const warn = e => { if (dirty()) e.preventDefault(); };
-onMounted(() => { load(); addEventListener('beforeunload', warn); });
+onMounted(() => addEventListener('beforeunload', warn));
 onBeforeUnmount(() => removeEventListener('beforeunload', warn));
 </script>
 

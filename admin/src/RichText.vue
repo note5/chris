@@ -17,8 +17,8 @@
           <q-space /><q-btn flat dense no-caps color="negative" label="Remove" @click="editor.chain().focus().deleteSelection().run()" />
         </div>
         <div class="row q-col-gutter-sm q-mt-none">
-          <q-input class="col-12 col-sm-6" dense outlined bg-color="white" :model-value="pic.alt" label="Description, for Google and screen readers" @update:model-value="v => change({ alt: v })" />
-          <q-input class="col-12 col-sm-6" dense outlined bg-color="white" :model-value="pic.caption" label="Caption under the picture" @update:model-value="v => change({ caption: v })" />
+          <q-input class="col-12 col-sm-6" dense outlined :model-value="pic.alt" label="Description, for Google and screen readers" @update:model-value="v => change({ alt: v })" />
+          <q-input class="col-12 col-sm-6" dense outlined :model-value="pic.caption" label="Caption under the picture" @update:model-value="v => change({ caption: v })" />
         </div>
       </div>
     </div>

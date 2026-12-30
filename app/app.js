@@ -34,6 +34,7 @@ export function createApp({ db, dataDir, adminHost = null, secureCookie = true, 
   const app = new Hono();
   const hostOf = c => (c.req.header('host') ?? '').replace(/:\d+$/, '').toLowerCase();
   const ip = c => c.req.header('cf-connecting-ip') ?? 'local';
+  const size = id => db.prepare('SELECT width, height FROM images WHERE id = ?').get(id);
   const published = (extra = '') => db.prepare(`SELECT * FROM posts WHERE published_at <= ? ORDER BY published_at DESC, id DESC ${extra}`).all(now()); // a later date is a scheduled post
   const bySlug = slug => db.prepare('SELECT * FROM posts WHERE slug = ? AND published_at <= ?').get(slug, now());
 
@@ -53,7 +54,7 @@ export function createApp({ db, dataDir, adminHost = null, secureCookie = true, 
   app.get('/blog/', c => c.redirect('/blog', 301));
   app.get('/blog/:slug', c => {
     const post = bySlug(c.req.param('slug'));
-    return post ? c.html(view.post(post)) : c.notFound();
+    return post ? c.html(view.post(post, size)) : c.notFound();
   });
   app.get('/feed.xml', c => c.body(view.feed(published('LIMIT 20')), 200, { 'Content-Type': 'application/rss+xml; charset=utf-8' }));
   app.get('/sitemap.xml', c => c.body(view.sitemap(published()), 200, { 'Content-Type': 'application/xml; charset=utf-8' }));
@@ -172,6 +173,7 @@ export function createApp({ db, dataDir, adminHost = null, secureCookie = true, 
   app.get('/images/:file{[\\w-]+\\.webp}', serveStatic({ root: dataDir, onFound: long }));
   app.get('/admin', serveStatic({ root: join(root, 'static'), path: 'admin/index.html' }));
   app.get('/admin/*', serveStatic({ root: join(root, 'static') }));
+  app.get('/admin/*', (c, next) => c.req.path.startsWith('/admin/assets/') ? c.notFound() : next(), serveStatic({ root: join(root, 'static'), path: 'admin/index.html' })); // the editor's own addresses, like /admin/posts/12
   app.get('/fonts/*', serveStatic({ root: join(root, 'static'), onFound: long }));
   app.get('/*', serveStatic({ root: join(root, 'static') }));
 

@@ -1,0 +1,17 @@
+.navy { background: #102c45; color: #fff; }
+.bg-mint { background: #8de6da !important; color: #102c45 !important; }
+.text-mint { color: #8de6da !important; }
+
+.body--dark { --q-primary: #8de6da !important; --q-negative: #ff9b91 !important; color: #dbe4eb; } /* over the brand colors Quasar puts on body */
+.body--dark :is(.bg-primary, .bg-negative, .bg-secondary, .bg-accent) { color: #0d1d2b !important; }
+.body--dark :is(.bg-grey-2, .bg-grey-3) { background: #20394f !important; }
+.body--dark .bg-white { background: #0d1d2b !important; }
+.body--dark .text-grey-8 { color: #a9b8c4 !important; }
+.body--dark .bg-amber-1 { background: #3d3420 !important; }
+.body--dark .rich { --navy: #e8f0f5; --ink: #dbe4eb; --soft: #a9b8c4; --rule: #35506a; border-color: #47617a; }
+.body--dark .rich .bar { background: #14283a; }
+.body--dark .rich .prose :is(pre, :not(pre) > code, .waiting) { background: #1b3246; }
+.body--dark .rich .prose img { background: #fff; }
+.body--dark .rich .video-card { background: #20394f; }
+.body--dark .choice { background: #20394f; color: inherit; }
+.body--dark .choice.on { border-color: #8de6da; }

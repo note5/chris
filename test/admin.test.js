@@ -11,6 +11,13 @@ test('admin does not exist on other host names', async () => {
     assert.equal((await s.call(m, p, { host: 'other.example', cookie })).status, 404, `${m} ${p}`);
 });
 
+test('every address of the editor opens the editor, but a missing file is a 404', async () => {
+  const s = site(), at = async p => { const r = await s.call('GET', p); return [r.status, /<div id="app">/.test(await r.text())]; };
+  for (const p of ['/admin', '/admin/', '/admin/posts/12?view=preview', '/admin/images?unused=1', '/admin/messages']) assert.deepEqual(await at(p), [200, true], p);
+  assert.equal((await at('/admin/assets/gone.js'))[0], 404);
+  assert.equal((await s.call('GET', '/admin/posts', { host: 'other.example' })).status, 404);
+});
+
 test('the API needs a session, and signing out ends it', async () => {
   const s = site();
   for (const [m, p] of [['GET', '/posts'], ['POST', '/posts'], ['PUT', '/posts/1'], ['DELETE', '/posts/1'], ['POST', '/images'], ['GET', '/messages'], ['POST', '/preview']])

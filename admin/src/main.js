@@ -1,10 +1,15 @@
 import { createApp } from 'vue';
-import { Quasar, Notify, Dialog } from 'quasar';
+import { Quasar, Notify, Dialog, Dark } from 'quasar';
 import '@quasar/extras/material-icons/material-icons.css';
 import 'quasar/dist/quasar.css';
+import './admin.css';
 import App from './App.vue';
+import { router } from './router.js';
+import { startDark } from './dark.js';
 
-createApp(App).use(Quasar, {
-  plugins: { Notify, Dialog },
-  config: { brand: { primary: '#102c45', secondary: '#3fae9f', accent: '#ff6f52' }, notify: { position: 'top', timeout: 2500 } },
-}).mount('#app');
+const app = createApp(App).use(Quasar, {
+  plugins: { Notify, Dialog, Dark },
+  config: { brand: { primary: '#102c45', dark: '#14283a', 'dark-page': '#0d1d2b', secondary: '#3fae9f', accent: '#ff6f52' }, notify: { position: 'top', timeout: 2500 } },
+}).use(router);
+startDark();
+app.mount('#app');
