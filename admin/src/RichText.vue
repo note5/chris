@@ -17,8 +17,8 @@
           <q-space /><q-btn flat dense no-caps color="negative" label="Remove" @click="editor.chain().focus().deleteSelection().run()" />
         </div>
         <div class="row q-col-gutter-sm q-mt-none">
-          <q-input class="col-12 col-sm-6" dense outlined :model-value="pic.alt" label="Description, for Google and screen readers" @update:model-value="v => change({ alt: v })" />
-          <q-input class="col-12 col-sm-6" dense outlined :model-value="pic.caption" label="Caption under the picture" @update:model-value="v => change({ caption: v })" />
+          <field class="col-12 col-sm-6" :model-value="pic.alt" label="Description, for Google and screen readers" @update:model-value="v => change({ alt: v })" />
+          <field class="col-12 col-sm-6" :model-value="pic.caption" label="Caption under the picture" @update:model-value="v => change({ caption: v })" />
         </div>
       </div>
     </div>
@@ -41,6 +41,7 @@ import { Dialog, Notify } from 'quasar';
 import { EditorContent, useEditor } from '@tiptap/vue-3';
 import { NodeSelection } from '@tiptap/pm/state';
 import { api, upload } from './api.js';
+import Field from './Field.vue';
 import { extensions, toHtml, toMarkdown } from './richtext.js';
 import '../../app/static/prose.css';
 
@@ -154,7 +155,7 @@ function addPicked() { library.value = false; insert(picked.value.map(url => ({ 
 
 // ----- the toolbar -----
 const run = f => () => f(editor.value.chain().focus()).run();
-const ask = (title, model, label) => new Promise(r => Dialog.create({ title, prompt: { model, label, outlined: true }, ok: { label: 'OK', noCaps: true }, cancel: { label: 'Cancel', noCaps: true, flat: true } }).onOk(r).onDismiss(() => r(null)));
+const ask = (title, model, label) => new Promise(r => Dialog.create({ title, message: label, prompt: { model, outlined: true, dense: true }, ok: { label: 'OK', noCaps: true }, cancel: { label: 'Cancel', noCaps: true, flat: true } }).onOk(r).onDismiss(() => r(null)));
 async function link() {
   const url = await ask('Link', editor.value.getAttributes('link').href ?? '', 'Address. Leave empty to remove the link.');
   if (url === null) return;
@@ -195,7 +196,7 @@ const tableMenu = [['Insert table', run(c => c.insertTable({ rows: 3, cols: 3, w
 @font-face{font-family:"Source Serif";src:url(/fonts/serif-italic.woff2) format("woff2");font-weight:200 900;font-style:italic}
 .rich{--navy:#102c45;--ink:#1b2329;--soft:#59646d;--rule:#d5dade;--side:24px;border:1px solid #c2c8cc}
 .rich .bar{position:sticky;top:50px;z-index:5;background:#fff;border-bottom:1px solid var(--rule);border-radius:4px 4px 0 0}
-.rich .prose{min-height:420px;padding:28px var(--side) 60px;color:var(--ink);outline:none}
+.rich .prose{overflow-x:auto;min-height:420px;padding:28px var(--side) 60px;color:var(--ink);outline:none}
 .rich .prose p{margin:0 0 1em}.rich .prose :is(h1,h2,h3,h4){color:var(--navy);font-weight:600;line-height:1.25;letter-spacing:normal}.rich .prose h2:first-child{margin-top:0}
 .rich .prose img{max-width:100%;height:auto}.rich .prose a{color:var(--navy);text-decoration:underline}.rich .prose :is(li,td,th)>p{margin:0}.rich .prose table{display:table}
 .rich .prose .wide{width:100%}.rich .prose .in-row{display:inline-block;vertical-align:top;margin:0 8px 8px 0;width:calc((100% - 8px*var(--n))/var(--n) - 5px)}

@@ -34,17 +34,14 @@
         <q-form class="signin" @submit="signIn">
           <img src="/favicon.svg" alt="" height="64">
           <template v-if="!pending">
-            <label for="user">Username or email</label>
-            <q-input v-model="user" for="user" autocomplete="username" autocapitalize="none" spellcheck="false" dark dense outlined color="mint" autofocus />
-            <label for="password">Password</label>
-            <q-input v-model="password" for="password" type="password" autocomplete="current-password" dark dense outlined color="mint" />
+            <field v-model="user" label="Username or email" autocomplete="username" autocapitalize="none" spellcheck="false" dark color="mint" autofocus />
+            <field v-model="password" label="Password" type="password" autocomplete="current-password" dark color="mint" />
             <q-btn type="submit" unelevated color="mint" no-caps label="Continue" class="full-width q-mt-lg" :loading="busy" :disable="!user || !password" />
             <q-btn v-if="supported" flat no-caps icon="key" label="Sign in with a passkey" class="full-width q-mt-sm" :loading="busyKey" @click="passkey" />
           </template>
           <template v-else>
             <p class="text-center">Code sent to {{ sentTo }}</p>
-            <label for="code">Code</label>
-            <q-input v-model="code" for="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dark dense outlined color="mint" autofocus />
+            <field v-model="code" label="Code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dark color="mint" autofocus />
             <q-btn type="submit" unelevated color="mint" no-caps label="Sign in" class="full-width q-mt-lg" :loading="busy" :disable="code.trim().length !== 6" />
             <q-btn flat no-caps label="Back" class="full-width q-mt-sm" @click="pending = ''" />
           </template>
@@ -57,6 +54,7 @@
 <script setup>
 import { onMounted, ref } from 'vue';
 import { api, signedIn } from './api.js';
+import Field from './Field.vue';
 import { switchDark } from './dark.js';
 import { signInWithPasskey, supported } from './passkeys.js';
 
@@ -96,7 +94,7 @@ onMounted(status);
 .body textarea { font: 15px/1.6 ui-monospace, Menlo, monospace; height: 55vh !important; resize: vertical; }
 .signin { width: 300px; color: #dbe4eb; }
 .signin > img { display: block; margin: 0 auto 20px; }
-.signin label:not(.q-field) { display: block; margin: 14px 0 5px; font-size: 14px; }
+.signin .field { margin-top: 14px; }
 .signin input:-webkit-autofill { -webkit-text-fill-color: #fff; caret-color: #fff; transition: background-color 9999s; }
 .side .q-list { padding-top: 12px; }
 .side .q-item { color: #dbe4eb; font-size: 16px; }

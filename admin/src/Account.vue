@@ -19,7 +19,7 @@ const keys = ref([]), busy = ref(false);
 const day = t => new Date(t).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
 const buttons = ok => ({ ok: { label: ok, noCaps: true }, cancel: { label: 'Cancel', noCaps: true, flat: true } });
 const guess = () => (/iPhone|iPad|Android|Mac|Windows/.exec(navigator.userAgent)?.[0] ?? 'My device');
-const add = () => Dialog.create({ title: 'Add a passkey', prompt: { model: guess(), label: 'Name of this device', outlined: true }, ...buttons('Continue') }).onOk(async name => {
+const add = () => Dialog.create({ title: 'Add a passkey', message: 'Name of this device', prompt: { model: guess(), outlined: true, dense: true }, ...buttons('Continue') }).onOk(async name => {
   busy.value = true;
   try { keys.value = await addPasskey(name) || keys.value; } catch { /* shown by api() */ }
   busy.value = false;

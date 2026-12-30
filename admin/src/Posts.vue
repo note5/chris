@@ -20,10 +20,10 @@
       <q-btn color="primary" no-caps :label="post.published ? 'Save changes' : 'Publish'" :loading="busy" :disable="!!uploading" @click="save(true)" />
     </div>
     <div class="row q-col-gutter-md q-mb-md">
-      <q-input v-model="post.title" class="col-12 col-md-6" outlined label="Title" maxlength="200" />
-      <q-input v-model="post.slug" class="col-12 col-md-6" outlined label="Address" prefix="/blog/" hint="Leave empty to make it from the title" />
-      <q-input v-model="post.summary" class="col-12 col-md-6" outlined autogrow label="Summary" counter maxlength="160" hint="Shown in lists, Google and link previews" />
-      <q-input v-model="post.when" class="col-12 col-md-6" outlined stack-label type="datetime-local" label="Publish at (your time)" hint="Leave empty to publish right away. A later time schedules the post." />
+      <field v-model="post.title" class="col-12 col-md-6" label="Title" maxlength="200" />
+      <field v-model="post.slug" class="col-12 col-md-6" label="Address" prefix="/blog/" hint="Leave empty to make it from the title" />
+      <field v-model="post.summary" class="col-12 col-md-6" autogrow label="Summary" counter maxlength="160" hint="Shown in lists, Google and link previews" />
+      <field v-model="post.when" class="col-12 col-md-6" type="datetime-local" label="Publish at (your time)" hint="Leave empty to publish right away. A later time schedules the post." />
       <div class="col-12 row items-center q-gutter-sm">
         <img v-if="post.cover" :src="post.cover" alt="Cover" height="60" class="rounded-borders">
         <q-btn outline no-caps color="primary" icon="image" :label="post.cover ? 'Change cover' : 'Add cover'" @click="fileEl.click()" />
@@ -34,7 +34,7 @@
       </div>
     </div>
     <rich-text v-if="mode === 'write'" :key="post.id ?? 'new'" v-model="post.body" @uploading="n => uploading = n" @unsafe="unsafe" />
-    <q-input v-else-if="mode === 'markdown'" ref="bodyEl" v-model="post.body" outlined type="textarea" class="body" label="Markdown. Paste or drop images here." @paste="onPaste" @drop.prevent.stop="e => addImages(e.dataTransfer.files)" />
+    <field v-else-if="mode === 'markdown'" ref="bodyEl" v-model="post.body" type="textarea" class="body" label="Markdown. Paste or drop images here." @paste="onPaste" @drop.prevent.stop="e => addImages(e.dataTransfer.files)" />
     <iframe v-else class="page" :class="mode" title="Preview" :srcdoc="page" @load="e => e.target.contentDocument.addEventListener('click', x => x.preventDefault())" />
   </div>
 </template>
@@ -44,6 +44,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { onBeforeRouteLeave, onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { Dark, Dialog, Notify } from 'quasar';
 import { api, upload } from './api.js';
+import Field from './Field.vue';
 import RichText from './RichText.vue';
 
 const posts = ref([]), post = ref(null), page = ref(''), uploading = ref(0), busy = ref(false), bodyEl = ref(), fileEl = ref();
