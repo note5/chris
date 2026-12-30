@@ -26,18 +26,21 @@
     </template>
     <q-page-container v-else-if="signedIn === false">
       <q-page class="flex flex-center bg-primary">
-        <q-form class="bg-white q-pa-lg rounded-borders" style="width: 320px" @submit="signIn">
-          <img src="/favicon.svg" alt="" height="48" class="q-mb-md">
+        <q-form class="signin" @submit="signIn">
+          <img src="/favicon.svg" alt="" height="64">
           <template v-if="!pending">
-            <q-input v-model="user" label="Username or email" autocomplete="username" autocapitalize="none" spellcheck="false" outlined autofocus class="q-mb-sm" />
-            <q-input v-model="password" type="password" label="Password" autocomplete="current-password" outlined />
-            <q-btn type="submit" color="primary" no-caps label="Continue" class="full-width q-mt-md" :loading="busy" :disable="!user || !password" />
-            <q-btn v-if="supported" outline color="primary" no-caps icon="key" label="Sign in with a passkey" class="full-width q-mt-sm" :loading="busyKey" @click="passkey" />
+            <label for="user">Username or email</label>
+            <q-input v-model="user" for="user" autocomplete="username" autocapitalize="none" spellcheck="false" dark dense outlined color="mint" autofocus />
+            <label for="password">Password</label>
+            <q-input v-model="password" for="password" type="password" autocomplete="current-password" dark dense outlined color="mint" />
+            <q-btn type="submit" unelevated color="mint" text-color="primary" no-caps label="Continue" class="full-width q-mt-lg" :loading="busy" :disable="!user || !password" />
+            <q-btn v-if="supported" flat no-caps icon="key" label="Sign in with a passkey" class="full-width q-mt-sm" :loading="busyKey" @click="passkey" />
           </template>
           <template v-else>
-            <p>Code sent to {{ sentTo }}</p>
-            <q-input v-model="code" label="Code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" outlined autofocus />
-            <q-btn type="submit" color="primary" no-caps label="Sign in" class="full-width q-mt-md" :loading="busy" :disable="code.trim().length !== 6" />
+            <p class="text-center">Code sent to {{ sentTo }}</p>
+            <label for="code">Code</label>
+            <q-input v-model="code" for="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dark dense outlined color="mint" autofocus />
+            <q-btn type="submit" unelevated color="mint" text-color="primary" no-caps label="Sign in" class="full-width q-mt-lg" :loading="busy" :disable="code.trim().length !== 6" />
             <q-btn flat no-caps label="Back" class="full-width q-mt-sm" @click="pending = ''" />
           </template>
         </q-form>
@@ -87,4 +90,10 @@ onMounted(status);
 <style>
 .wrap { max-width: 1240px; margin: 0 auto; }
 .body textarea { font: 15px/1.6 ui-monospace, Menlo, monospace; height: 55vh !important; resize: vertical; }
+.bg-mint { background: #8de6da !important; }
+.text-mint { color: #8de6da !important; }
+.signin { width: 300px; color: #dbe4eb; }
+.signin > img { display: block; margin: 0 auto 20px; }
+.signin label:not(.q-field) { display: block; margin: 14px 0 5px; font-size: 14px; }
+.signin input:-webkit-autofill { -webkit-text-fill-color: #fff; caret-color: #fff; transition: background-color 9999s; }
 </style>
