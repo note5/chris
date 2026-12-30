@@ -6,6 +6,11 @@ export const roles = [
     "description": "Co-founded an engineering company delivering IoT and software solutions. I design its smart meters and the platform behind them."
   },
   {
+    "title": "Full Stack Developer",
+    "period": "Dec 2025 - Present",
+    "description": "Built a mini grid data platform in Ruby on Rails, as an engine on the open source Prospect app, with country and regional instances."
+  },
+  {
     "title": "IoT Consultant, then Director",
     "period": "Nov 2024 - Present",
     "description": "Designed an anti-tamper device for weighing scales that obtained type approval."
@@ -43,7 +48,7 @@ export const projects = [
     "name": "Africa Minigrids Data Platform",
     "description": "National and regional platforms for mini grid data, with synchronization and energy access dashboards.",
     "technologies": [
-      "Full Stack",
+      "Ruby on Rails",
       "Dashboards",
       "Data"
     ],
@@ -117,6 +122,7 @@ export const skills = [
     "name": "Backend & DevOps",
     "skills": [
       "Node.js, Python, Go",
+      "Ruby on Rails",
       "REST and GraphQL",
       "PostgreSQL and MongoDB"
     ]
