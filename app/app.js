@@ -39,8 +39,8 @@ export function createApp({ db, dataDir, adminHost = null, secureCookie = true, 
 
   app.use(async (c, next) => {
     await next();
-    // Umami's heatmaps show the page in a frame; its dashboard is only ever opened through a tunnel on localhost.
-    const frames = /admin/i.test(c.req.path) ? "'self'" : "'self' http://127.0.0.1:* http://localhost:*";
+    // Umami's heatmaps show the page in a frame; its dashboard is on stats.ccb-technologies.co.ke, or on localhost through a tunnel.
+    const frames = /admin/i.test(c.req.path) ? "'self'" : "'self' https://stats.ccb-technologies.co.ke http://127.0.0.1:* http://localhost:*";
     c.header('Content-Security-Policy', "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors " + frames);
     c.header('X-Content-Type-Options', 'nosniff');
     c.header('Referrer-Policy', 'strict-origin-when-cross-origin');

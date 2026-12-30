@@ -13,7 +13,7 @@
 
 	header -Server
 
-	# Umami: only the tracker, the recorder (replays and heatmaps) and what they send. The dashboard is not served here.
+	# Umami: only the tracker, the recorder (replays and heatmaps) and what they send. The dashboard is on its own address (compose.yaml).
 	@umami path /umami/script.js /umami/recorder.js /umami/api/send /umami/api/record /umami/api/websites/832a273a-007e-4dbe-82bb-af6bedf2be38/recorder
 	handle @umami {
 		uri strip_prefix /umami

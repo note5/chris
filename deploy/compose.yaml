@@ -61,7 +61,7 @@ services:
     logging: {driver: json-file, options: {max-size: 10m, max-file: "3"}}
 
   # Umami web analytics. The site's Caddy passes on only the tracker, the recorder and what they send (/umami/).
-  # The dashboard is on the server's 127.0.0.1:3000 only (README.md). Secrets: /opt/ccb-site/.env.
+  # The dashboard is on stats.ccb-technologies.co.ke and the server's 127.0.0.1:3000. Secrets: /opt/ccb-site/.env.
   # Low cpu_shares: the server's other apps come first.
   umami:
     image: ghcr.io/umami-software/umami:3.5.1
@@ -77,6 +77,28 @@ services:
       DISABLE_TELEMETRY: "1"
       DISABLE_UPDATES: "1"
     ports: ["127.0.0.1:3000:3000"]
+    labels:   # the dashboard: https only, sign-in tries limited per visitor
+      traefik.enable: "true"
+      traefik.http.routers.ccb-stats.rule: Host(`stats.ccb-technologies.co.ke`)
+      traefik.http.routers.ccb-stats.entrypoints: websecure
+      traefik.http.routers.ccb-stats.service: ccb-stats
+      traefik.http.routers.ccb-stats.middlewares: cloudflare-only@file,ccb-noindex
+      traefik.http.routers.ccb-stats.tls.certresolver: le
+      traefik.http.routers.ccb-stats-login.rule: Host(`stats.ccb-technologies.co.ke`) && PathPrefix(`/api/auth/login`)
+      traefik.http.routers.ccb-stats-login.entrypoints: websecure
+      traefik.http.routers.ccb-stats-login.service: ccb-stats
+      traefik.http.routers.ccb-stats-login.middlewares: cloudflare-only@file,ccb-stats-limit,ccb-noindex
+      traefik.http.routers.ccb-stats-login.tls.certresolver: le
+      traefik.http.routers.ccb-stats-http.rule: Host(`stats.ccb-technologies.co.ke`)
+      traefik.http.routers.ccb-stats-http.entrypoints: web
+      traefik.http.routers.ccb-stats-http.service: ccb-stats
+      traefik.http.routers.ccb-stats-http.middlewares: ccb-https
+      traefik.http.middlewares.ccb-stats-limit.ratelimit.average: "5"
+      traefik.http.middlewares.ccb-stats-limit.ratelimit.period: 1m
+      traefik.http.middlewares.ccb-stats-limit.ratelimit.burst: "5"
+      traefik.http.middlewares.ccb-stats-limit.ratelimit.sourcecriterion.requestheadername: Cf-Connecting-Ip
+      traefik.http.middlewares.ccb-noindex.headers.customresponseheaders.X-Robots-Tag: noindex
+      traefik.http.services.ccb-stats.loadbalancer.server.port: "3000"
     depends_on: {umami-db: {condition: service_healthy}}
     logging: {driver: json-file, options: {max-size: 10m, max-file: "3"}}
 

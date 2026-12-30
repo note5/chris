@@ -56,9 +56,9 @@ test('images are re-encoded, and one in use cannot be deleted', async () => {
   assert.equal((await s.call('GET', url)).status, 404);
 });
 
-test('only the public pages can be framed by a local dashboard', async () => {
+test('only the public pages can be framed, by the statistics dashboard', async () => {
   const s = site(), csp = async p => (await s.call('GET', p)).headers.get('content-security-policy');
-  assert.match(await csp('/'), /frame-ancestors 'self' http:\/\/127/);
+  assert.match(await csp('/'), /frame-ancestors 'self' https:\/\/stats\.ccb-technologies\.co\.ke http:\/\/127/);
   for (const p of ['/admin', '/api/admin/posts']) assert.match(await csp(p), /frame-ancestors 'self'$/);
 });
 

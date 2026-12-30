@@ -48,10 +48,10 @@ Upload the pictures first, then put their `url` in the text.
 
 ## Visitor counts (Umami)
 
-The site passes on only the tracker, the recorder and what they send (`deploy/Caddyfile`). Replays and heatmaps are switched on in the website's settings in Umami; what people type into forms is always masked. To open the dashboard:
+The site passes on only the tracker, the recorder and what they send (`deploy/Caddyfile`). Replays and heatmaps are switched on in the website's settings in Umami; what people type into forms is always masked.
 
-1. `ssh -N -L 3000:127.0.0.1:3000 "$(cat .deploy-host)"`
-2. Go to http://localhost:3000. The login is in `/opt/ccb-site/umami-admin.txt` on the server.
+The dashboard is at https://stats.ccb-technologies.co.ke. The login is in `/opt/ccb-site/umami-admin.txt` on the server.
+If that address is down: `ssh -N -L 3000:127.0.0.1:3000 "$(cat .deploy-host)"`, then http://localhost:3000.
 
 ## Data
 
