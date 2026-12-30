@@ -105,6 +105,12 @@ test('passkeys can only be added after signing in, and made-up ones are refused'
   assert.equal((await go('/passkey/login', { json: { id, response: { id: 'x' } } })).status, 400); // a challenge works once
 });
 
+test('a new passkey asks for signatures every device knows, and has a display name', async () => {
+  const s = site(), cookie = await s.login(), { options } = await (await s.call('POST', '/api/admin/passkeys/options', { cookie, json: {} })).json();
+  assert.deepEqual(options.pubKeyCredParams.map(p => p.alg), [-7, -257]);
+  assert.ok(options.user.displayName);
+});
+
 test('a big picture can still be uploaded', async () => {
   const s = site(), cookie = await s.login(), form = new FormData();
   const data = await sharp({ create: { width: 700, height: 700, channels: 3, background: '#888', noise: { type: 'gaussian', mean: 128, sigma: 60 } } }).png().toBuffer();

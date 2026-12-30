@@ -7,7 +7,7 @@ export const supported = browserSupportsWebAuthn() && location.hostname !== '127
 async function ask(f) {
   try { return await f(); } catch (e) {
     if (e.name === 'InvalidStateError') Notify.create('This device already has a passkey here.');
-    else if (!['NotAllowedError', 'AbortError'].includes(e.name)) Notify.create({ type: 'negative', message: 'The passkey did not work on this device.' });
+    else if (!['NotAllowedError', 'AbortError'].includes(e.name)) Notify.create({ type: 'negative', message: 'The passkey did not work on this device.', caption: `${e.name}: ${e.cause?.message || e.message}`, timeout: 15000 });
     return null;
   }
 }
