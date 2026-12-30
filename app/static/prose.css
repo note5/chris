@@ -10,3 +10,4 @@
 @media(min-width:621px){.pic:is(.left,.right){width:300px;max-width:48%;margin:.4em 0 .9em}.pic.small:is(.left,.right){width:200px}.prose .pic.left{float:left;clear:left;margin-right:1.5em}.prose .pic.right{float:right;clear:right;margin-left:1.5em}.prose>.pic.right{margin-right:max(0px,100% - 680px)}}
 .video{margin-block:1.8em}.video iframe{display:block;width:min(100%,340px);aspect-ratio:9/16;border:0;background:var(--navy)}
 .end{margin-top:3em;font:16px Franklin,Arial,sans-serif}
+.prose .toc{columns:2;gap:28px;list-style:none;padding:16px 20px;margin-block:1.8em;background:var(--code,#f3f5f6);font:16px/1.4 Franklin,Arial,sans-serif}.toc li{padding:5px 0;break-inside:avoid}.prose .more{font:16px/1.5 Franklin,Arial,sans-serif;color:var(--soft)}.more a{color:var(--title,var(--navy))}@media(max-width:620px){.prose .toc{columns:1}}

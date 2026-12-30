@@ -13,11 +13,26 @@ test('a draft stays hidden until published, and unpublishing hides it again', as
   const pub = await (await s.call('PUT', '/api/admin/posts/' + p.id, { cookie, json: { ...p, published: true } })).json();
   assert.deepEqual(await all(), Array(5).fill(true));
   const page = await (await s.call('GET', '/blog/modbus-notes')).text();
-  assert.match(page, /<h2>Hi<\/h2>/); assert.match(page, /"@type":"BlogPosting"/); assert.match(page, /rel="canonical" href="https:\/\/ccb-technologies.co.ke\/blog\/modbus-notes"/);
+  assert.match(page, /<h2 id="hi">Hi<\/h2>/); assert.match(page, /"@type":"BlogPosting"/); assert.match(page, /rel="canonical" href="https:\/\/ccb-technologies.co.ke\/blog\/modbus-notes"/);
   const again = await (await s.call('PUT', '/api/admin/posts/' + p.id, { cookie, json: { ...p, title: 'New', published: true } })).json();
   assert.equal(again.published_at, pub.published_at);
   await s.call('PUT', '/api/admin/posts/' + p.id, { cookie, json: { ...p, published: false } });
   assert.deepEqual(await all(), Array(5).fill(false));
+});
+
+test('read more lines only show posts that are out, and long posts start with their contents', async () => {
+  const s = site(), cookie = await s.login(), post = json => s.call('POST', '/api/admin/posts', { cookie, json }), html = async p => (await s.call('GET', p)).text();
+  await post({ title: 'Out', slug: 'out', published: true }); await post({ title: 'Later', slug: 'later' });
+  const parts = Array.from({ length: 8 }, (_, i) => `## Part ${i} & more`).join('\n\ntext\n\n');
+  await post({ title: 'Main', slug: 'main', published: true, body: `${parts}\n\nRead more: [Out](/blog/out), [Later, soon](/blog/later), [Else](https://example.com)\n\nRead more: [Later](/blog/later)` });
+  for (const page of [await html('/blog/main'), JSON.parse(await html('/api/posts/main')).html]) {
+    assert.match(page, /<p class="more">Read more: <a href="\/blog\/out">Out<\/a>, <a href="https:\/\/example.com">Else<\/a><\/p>/);
+    assert.ok(!page.includes('/blog/later')); assert.equal(page.match(/Read more/g).length, 1);
+    assert.match(page, /<ul class="toc".*<a href="#part-3-more">Part 3 &amp; more<\/a>/); assert.match(page, /<h2 id="part-3-more">/);
+  }
+  assert.ok(!(await html('/blog/out')).includes('class="toc"'));
+  s.db.prepare("UPDATE posts SET published_at = ? WHERE slug = 'later'").run(new Date(Date.now() - 1000).toISOString());
+  assert.equal((await html('/blog/main')).match(/\/blog\/later/g).length, 2);
 });
 
 test('titles are escaped and two posts cannot share an address', async () => {

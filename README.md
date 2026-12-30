@@ -53,6 +53,11 @@ The site passes on only the tracker, the recorder and what they send (`deploy/Ca
 The dashboard is at https://stats.ccb-technologies.co.ke. The login is in `/opt/ccb-site/umami-admin.txt` on the server.
 If that address is down: `ssh -N -L 3000:127.0.0.1:3000 "$(cat .deploy-host)"`, then http://localhost:3000.
 
+## Writing posts
+
+- A line `Read more: [A](/blog/a), [B](/blog/b)` only shows the posts that are published. Links to drafts and scheduled posts appear by themselves later.
+- A post with 8 or more `##` headings gets a contents list at the top.
+
 ## Data
 
 Posts, images and messages are in the Docker volume `ccb-site_site-data`, visitor counts in `ccb-site_umami-db`. Secrets are in `/opt/ccb-site/.env`. None of it is in git.

@@ -37,6 +37,7 @@ export function createApp({ db, dataDir, adminHost = null, secureCookie = true, 
   const size = id => db.prepare('SELECT width, height FROM images WHERE id = ?').get(id);
   const published = (extra = '') => db.prepare(`SELECT * FROM posts WHERE published_at <= ? ORDER BY published_at DESC, id DESC ${extra}`).all(now()); // a later date is a scheduled post
   const bySlug = slug => db.prepare('SELECT * FROM posts WHERE slug = ? AND published_at <= ?').get(slug, now());
+  const isOut = slug => !!bySlug(slug);
 
   app.use(async (c, next) => {
     await next();
@@ -54,7 +55,7 @@ export function createApp({ db, dataDir, adminHost = null, secureCookie = true, 
   app.get('/blog/', c => c.redirect('/blog', 301));
   app.get('/blog/:slug', c => {
     const post = bySlug(c.req.param('slug'));
-    return post ? c.html(view.post(post, size)) : c.notFound();
+    return post ? c.html(view.post(post, size, isOut)) : c.notFound();
   });
   app.get('/feed.xml', c => c.body(view.feed(published('LIMIT 20')), 200, { 'Content-Type': 'application/rss+xml; charset=utf-8' }));
   app.get('/sitemap.xml', c => c.body(view.sitemap(published()), 200, { 'Content-Type': 'application/xml; charset=utf-8' }));
@@ -82,7 +83,7 @@ export function createApp({ db, dataDir, adminHost = null, secureCookie = true, 
   app.get('/api/posts', c => c.json(published().map(brief)));
   app.get('/api/posts/:slug', c => {
     const p = bySlug(c.req.param('slug'));
-    return p ? c.json({ ...brief(p), html: view.markdown(p.body) }) : c.json({ error: 'Not found' }, 404);
+    return p ? c.json({ ...brief(p), html: view.article(p, size, isOut) }) : c.json({ error: 'Not found' }, 404);
   });
 
   // ----- admin: only on the allowed host names, everything else sees a 404 -----

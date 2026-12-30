@@ -19,7 +19,10 @@ const picture = (p, block) => {
 const gap = t => t.type === 'br' || (t.type === 'text' && !t.raw.trim());
 const marked = new Marked({ gfm: true, extensions: [{ name: 'pic', level: 'inline', start: s => s.match(/!\[/)?.index,
   tokenizer(src) { const p = pictureAt(src); return p ? { type: 'pic', ...p } : undefined; }, renderer: p => picture(p, false) }],
-renderer: { paragraph({ tokens }) {
+renderer: { heading({ tokens, depth }) {
+  const text = this.parser.parseInline(tokens);
+  return `<h${depth} id="${text.replace(/<[^>]*>|&[^;]*;/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}">${text}</h${depth}>\n`;
+}, paragraph({ tokens }) {
   const block = tokens.every(t => gap(t) || (t.type === 'pic' && !t.look.includes('inline'))) && tokens.some(t => t.type === 'pic');
   let out = '';
   for (let i = 0; i < tokens.length; i++) {
@@ -37,6 +40,17 @@ const sized = (s, size) => s.replace(/ src="\/images\/([\w-]+)\.webp"/g, (src, i
 export const markdown = (s, size = () => null) => sized(marked.parse(s.replace(/^youtube:([\w-]{11})(?: (\S+))?[ \t]*$/gm, (_, id, from) => new Date(from) > new Date()
   ? `\n*The video for this post comes out on ${date(from)}.*\n`
   : `\n<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="Video" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>\n`)).replace(/<img /g, '<img loading="lazy" '), size);
+// "Read more: [A](/blog/a), [B](/blog/b)" only shows the posts that are out. The others turn up by themselves on their day.
+const readMore = (s, isOut) => s.replace(/<p>Read more: (.*)<\/p>\n?/g, (_, links) => {
+  const out = links.split(/, (?=<a )/).filter(a => { const slug = /^<a href="\/blog\/([\w-]+)/.exec(a)?.[1]; return !slug || isOut(slug); });
+  return out.length ? `<p class="more">Read more: ${out.join(', ')}</p>\n` : '';
+});
+// A long post starts with links to its sections
+const contents = s => {
+  const parts = [...s.matchAll(/<h2 id="([^"]+)">(.*)<\/h2>/g)];
+  return parts.length < 8 ? s : s.replace('<h2 ', `<ul class="toc" aria-label="On this page">${parts.map(([, id, text]) => `<li><a href="#${id}">${text}</a></li>`).join('')}</ul>\n<h2 `);
+};
+export const article = (p, size, isOut) => contents(readMore(markdown(p.body, size), isOut));
 const firstPicture = body => /!\[[^\]]*\]\((\/images\/[\w-]+\.webp)/.exec(body)?.[1];
 const minutes = body => Math.max(1, Math.round(body.split(/\s+/).length / 220));
 const jsonLd = o => raw(`<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`);
@@ -161,7 +175,7 @@ export const blog = posts => page({ title: 'Blog - Christopher Bartonjo', path: 
 <section class="title"><h1>Blog</h1><p>Notes on electronics, firmware, IoT and software.</p></section>
 <section class="list">${posts.length ? html`<ul class="rows posts">${posts.map(p => entry(p, 'h2'))}</ul>` : html`<p>The first post is on its way.</p>`}</section>`);
 
-export const post = (p, size) => page({
+export const post = (p, size, isOut) => page({
   title: p.title.length > 42 ? p.title : `${p.title} - Christopher Bartonjo`, // Google cuts longer ones
   path: `/blog/${p.slug}`, description: p.summary, image: p.cover ?? firstPicture(p.body), type: 'article',
   head: html`<link rel="stylesheet" href="/prose.css?v=${version}">${jsonLd({ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: p.summary, datePublished: p.published_at,
@@ -169,7 +183,7 @@ export const post = (p, size) => page({
 }, html`
 <article>
   <header class="title"><h1>${p.title}</h1><p><time datetime="${p.published_at}">${date(p.published_at)}</time>, ${minutes(p.body)} min read</p></header>
-  <div class="prose">${p.cover ? raw(sized(`<img src="${esc(p.cover)}" alt="${esc(p.title)}">`, size)) : ''}${raw(markdown(p.body, size))}
+  <div class="prose">${p.cover ? raw(sized(`<img src="${esc(p.cover)}" alt="${esc(p.title)}">`, size)) : ''}${raw(article(p, size, isOut))}
   <p class="end"><a href="/blog">All posts</a></p></div>
 </article>`);
 
