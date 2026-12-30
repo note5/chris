@@ -175,6 +175,7 @@ export function createApp({ db, dataDir, adminHost = null, secureCookie = true, 
   app.get('/admin/*', serveStatic({ root: join(root, 'static') }));
   app.get('/admin/*', (c, next) => c.req.path.startsWith('/admin/assets/') ? c.notFound() : next(), serveStatic({ root: join(root, 'static'), path: 'admin/index.html' })); // the editor's own addresses, like /admin/posts/12
   app.get('/fonts/*', serveStatic({ root: join(root, 'static'), onFound: long }));
+  app.get('/ChristopherBartonjoResume.pdf', serveStatic({ root: join(root, 'static'), onFound: (_, c) => { c.header('Cache-Control', 'no-cache'); } })); // a new CV shows right away
   app.get('/*', serveStatic({ root: join(root, 'static') }));
 
   app.notFound(c => c.req.path.startsWith('/api/') ? c.json({ error: 'Not found' }, 404)

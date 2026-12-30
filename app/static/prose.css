@@ -1,7 +1,7 @@
 /* The text of a post. Also used by the editor in the admin page. */
 .prose{padding:clamp(40px,5vw,72px) var(--side) clamp(56px,7vw,104px);font:19px/1.65 "Source Serif",Georgia,serif}.prose>*{max-width:680px}.prose>img{display:block;max-width:min(100%,920px);margin-bottom:2em}
 .prose :is(h2,h3){font-family:Franklin,Arial,sans-serif}.prose h2{font-size:26px;margin-block:1.7em .5em}.prose h3{font-size:20px;margin-block:1.6em .4em}.prose :is(ul,ol){padding-left:1.3em;margin-bottom:1em}.prose ul{list-style:disc}.prose ol{list-style:decimal}
-.prose pre{overflow-x:auto;background:#f3f5f6;border-left:3px solid var(--navy);padding:16px 20px;font-size:15px;line-height:1.55}.prose :not(pre)>code{background:#f3f5f6;padding:.1em .3em;font-size:.88em;overflow-wrap:anywhere}
+.prose pre{overflow-x:auto;background:var(--code,#f3f5f6);border-left:3px solid var(--title,var(--navy));padding:16px 20px;font-size:15px;line-height:1.55}.prose :not(pre)>code{background:var(--code,#f3f5f6);padding:.1em .3em;font-size:.88em;overflow-wrap:anywhere}
 .prose blockquote{margin:1.4em 0;padding-left:1.2em;border-left:3px solid var(--rule)}.prose table{margin-block:1.4em;display:block;overflow-x:auto;border-collapse:collapse}.prose :is(td,th){padding:8px 16px 8px 0;border-bottom:1px solid var(--rule);text-align:left}
 .pic{display:block;margin:1em 0}.prose>:is(.pic,.pics){margin-block:1.6em}.pic img{display:block}.cap{display:block;margin-top:.55em;font:15px/1.45 Franklin,Arial,sans-serif;color:var(--soft)}
 .prose :is(.wide,.pics){width:min(920px,100vw - 2*var(--side));max-width:none}.wide img{width:100%}.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:20px;align-items:start;margin-block:1em}.pics .pic{margin:0}.pic.small{max-width:340px}

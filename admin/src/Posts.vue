@@ -42,7 +42,7 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { onBeforeRouteLeave, onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
-import { Dialog, Notify } from 'quasar';
+import { Dark, Dialog, Notify } from 'quasar';
 import { api, upload } from './api.js';
 import RichText from './RichText.vue';
 
@@ -116,7 +116,7 @@ function onPaste(e) { if (e.clipboardData?.files.length) { e.preventDefault(); a
 watch([mode, () => post.value?.id, () => !!post.value], async ([m]) => {
   if (!post.value || m !== 'preview' && m !== 'phone') return;
   const { html } = await api('POST', '/preview', { body: post.value.body });
-  page.value = `<!DOCTYPE html><html lang="en"><meta charset="utf-8"><base href="${location.origin}/"><link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/prose.css"><div class="prose">${html}</div>`;
+  page.value = `<!DOCTYPE html><html lang="en" data-theme="${Dark.isActive ? 'dark' : 'light'}"><meta charset="utf-8"><base href="${location.origin}/"><link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/prose.css"><div class="prose">${html}</div>`;
 });
 const warn = e => { if (dirty()) e.preventDefault(); };
 onMounted(() => addEventListener('beforeunload', warn));

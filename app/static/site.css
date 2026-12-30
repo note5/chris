@@ -1,19 +1,20 @@
 @font-face{font-family:Franklin;src:url(/fonts/franklin.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Source Serif";src:url(/fonts/serif.woff2) format("woff2");font-weight:200 900;font-display:swap}
 @font-face{font-family:"Source Serif";src:url(/fonts/serif-italic.woff2) format("woff2");font-weight:200 900;font-style:italic;font-display:swap}
-:root{color-scheme:light;--head:82px;--navy:#102c45;--ink:#1b2329;--soft:#59646d;--rule:#d5dade;--side:max(5vw,20px,calc((100vw - 1240px)/2))}
+:root{color-scheme:light dark;--page:light-dark(#fff,#0d1d2b);--ink:light-dark(#1b2329,#d3dde4);--title:light-dark(#102c45,#f0f5f8);--soft:light-dark(#59646d,#9fb0bd);--rule:light-dark(#d5dade,#2a4357);--code:light-dark(#f3f5f6,#172b3c);--navy:#102c45;--head:82px;--side:max(5vw,20px,calc((100vw - 1240px)/2))}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:var(--head)}
-body{margin:0;background:#fff;color:var(--ink);font:16.5px/1.6 Franklin,"Franklin Gothic Medium","Helvetica Neue",Arial,sans-serif;overflow-x:clip}
-h1,h2,h3{margin:0;color:var(--navy);line-height:1.2;text-wrap:balance}
+[data-theme=light]{color-scheme:light}[data-theme=dark]{color-scheme:dark}
+body{margin:0;background:var(--page);color:var(--ink);font:16.5px/1.6 Franklin,"Franklin Gothic Medium","Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;color:var(--title);line-height:1.2;text-wrap:balance}
 h2{font-size:24px;font-weight:600;letter-spacing:-.01em}h3{font-size:18px;font-weight:600;line-height:1.35}
 p{margin:0 0 1em}ul,ol,dl{margin:0;padding:0;list-style:none}dd{margin:0}img{max-width:100%;height:auto}
 a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em;text-decoration-color:#8d9aa5}a:hover{text-decoration-color:currentColor}
 :focus-visible{outline:2px solid #2f7fc1;outline-offset:3px}
-.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:16px;background:#fff;color:var(--ink);padding:10px 16px;z-index:9}
-.top{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 32px;padding:18px var(--side)}
-.logo{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;font-weight:600}.logo img{display:block;margin:-14px 0 -14px -13px}
-nav{display:flex;position:static;margin:0 -12px;padding:0;border:0;width:auto;height:auto;background:none;color:inherit;overflow:visible}.menu{display:none}nav a{padding:10px 12px;text-decoration:none;font-size:16px;color:#dbe4eb}nav a:hover{color:#fff;text-decoration:underline}
+.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:16px;background:#fff;color:var(--navy);padding:10px 16px;z-index:9}
+.top{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;display:flex;align-items:center;gap:20px;padding:18px var(--side)}
+.logo{margin-right:auto;display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;font-weight:600}.logo img{display:block;margin:-14px 0 -14px -13px}
+nav{display:flex;position:static;margin:0 -12px;padding:0;border:0;width:auto;height:auto;background:none;color:inherit;overflow:visible}.menu{display:none}.theme,.menu{place-items:center;width:44px;height:44px;margin-right:-11px;padding:0;border:0;background:none;color:#dbe4eb;cursor:pointer}.theme{display:grid}:is(.theme,.menu):hover{color:#fff}nav a{padding:10px 12px;text-decoration:none;font-size:16px;color:#dbe4eb}nav a:hover{color:#fff;text-decoration:underline}
 .top{margin-bottom:calc(-1*var(--head));min-height:var(--head)}.hero,.title,.deep{background:var(--navy);color:#dbe4eb;padding-inline:var(--side)}:is(.hero,.title,.deep) :is(h1,h2){color:#fff}
 .hero{position:relative;overflow:hidden;padding-block:calc(var(--head) + clamp(64px,10vw,152px)) clamp(64px,9vw,136px)}.copy{position:relative}
 .hero h1{font-size:clamp(38px,6vw,82px);font-weight:600;letter-spacing:-.035em;line-height:1}
@@ -23,7 +24,7 @@ nav{display:flex;position:static;margin:0 -12px;padding:0;border:0;width:auto;he
 .acts{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;margin:2.2em 0 0}
 .btn{display:inline-block;border:0;border-radius:2px;background:#fff;color:var(--navy);font:600 16px/1.2 Franklin,Arial,sans-serif;padding:15px 24px;text-decoration:none;cursor:pointer}.btn:hover{background:#dbe4eb}
 .band,.deep{display:grid;grid-template-columns:1fr 3fr;gap:28px 48px;padding:clamp(52px,6vw,88px) var(--side)}.band+.band{padding-top:0}
-.band>h2{border-top:2px solid var(--navy);padding-top:14px}.band>h2+*{border-top:1px solid var(--rule);padding-top:16px}
+.band>h2{border-top:2px solid var(--title);padding-top:14px}.band>h2+*{border-top:1px solid var(--rule);padding-top:16px}
 .cols{display:grid;grid-template-columns:1.45fr 1fr;gap:32px 64px}
 dl>div{padding:12px 0;border-bottom:1px solid var(--rule)}dl>div:first-child{padding-top:0}dt,.note{font-size:14.5px;color:var(--soft)}
 .rows{border-top:0}.rows li{display:grid;gap:6px 40px;padding:24px 0;border-bottom:1px solid var(--rule)}.band>h2+.rows{padding-top:0}.band>h2+div>.rows{margin-top:-16px}.rows p{margin:0}
@@ -41,7 +42,7 @@ footer{background:var(--navy);color:#9fb3c3;font-size:14.5px;display:flex;flex-w
 @media(min-width:1181px){.hero h1{font-size:calc((100vw - 2*var(--side) - 330px)/12.4)}}
 @media(max-width:940px){.band,.deep{grid-template-columns:1fr;gap:22px}.band>h2+*{border-top:0;padding-top:0}.band>h2+.rows,.band>h2+div>.rows{margin-top:-10px}.work li{grid-template-columns:1fr 1.4fr}.work li>.note{grid-column:2;padding:0}}
 @media(max-width:620px){.cols,form,.work li,.roles li,.posts li{grid-template-columns:1fr}.work li>.note{grid-column:1}.skills{grid-template-columns:1fr 1fr;gap:28px 20px}.rows li{padding:20px 0}
-  :root{--head:68px}.top{padding-block:10px}.menu{display:grid;place-items:center;width:44px;height:44px;margin-right:-9px;padding:0;border:0;background:none;color:#fff;cursor:pointer}
+  :root{--head:68px}.top{padding-block:10px;gap:12px}.menu{display:grid}
   nav{display:none;position:fixed;inset:0 0 0 auto;margin:0;width:min(300px,82vw);height:100dvh;padding:12px 24px;background:#16364f;color:#fff;overflow-y:auto;translate:100%;transition:translate .25s,display .25s allow-discrete,overlay .25s allow-discrete}
   nav:popover-open{display:flex;flex-direction:column;translate:0}@starting-style{nav:popover-open{translate:100%}}nav::backdrop{background:#0a1a29a6}nav .menu{align-self:flex-end}nav a{padding:14px 0;font-size:19px;color:#fff}
   html:has(nav:popover-open){overflow:hidden}}
