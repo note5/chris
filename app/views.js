@@ -6,7 +6,7 @@ import { roles, projects, skills } from './content.js';
 const SITE = 'https://ccb-technologies.co.ke';
 const EMAIL = 'christopherbartonjo@gmail.com';
 // The lines of the logo, drawn large behind the opening
-const mark = raw('<svg class="mark" viewBox="56 22 96 82" aria-hidden="true"><path d="M145 39Q138 29 120 29H78a17.5 17.5 0 0 0 0 35h9M87 64h-9a17.5 17.5 0 0 0 0 35h42q18 0 25-10M99 85V29M99 43h20a10.5 10.5 0 0 1 0 21H99m20 0a10.5 10.5 0 0 1 0 21H99"/></svg>');
+const mark = raw('<svg class="mark" viewBox="60 28 86 72" aria-hidden="true"><path d="M145 39Q138 29 120 29H78a17.5 17.5 0 0 0 0 35h9M87 64h-9a17.5 17.5 0 0 0 0 35h42q18 0 25-10M99 85V29M99 43h20a10.5 10.5 0 0 1 0 21H99m20 0a10.5 10.5 0 0 1 0 21H99"/></svg>');
 const version = Date.now().toString(36); // new on every start, so a new stylesheet is never served from cache
 
 const date = iso => new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Africa/Nairobi' });

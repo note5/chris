@@ -18,7 +18,7 @@ body{--head:82px}.top{margin-bottom:calc(-1*var(--head));min-height:var(--head)}
 .hero{position:relative;overflow:hidden;padding-block:calc(var(--head) + clamp(64px,10vw,152px)) clamp(64px,9vw,136px)}.hero>:not(.mark){position:relative}
 .hero h1{font-size:clamp(42px,7vw,96px);font-weight:600;letter-spacing:-.035em;line-height:1}
 .role{font-size:clamp(20px,2vw,26px);line-height:1.35;color:#fff;margin:.9em 0 1.6em}.say{max-width:35em;font-size:18px}
-.mark{position:absolute;right:-5%;top:calc(var(--head) + 12px);height:calc(100% - var(--head) - 60px);fill:none;stroke:#285070;stroke-width:.8;stroke-linecap:round;stroke-linejoin:round}
+.mark{position:absolute;right:var(--side);top:calc(50% + var(--head)/2);width:min(17vw,230px);transform:translateY(-50%);fill:none;stroke:#285070;stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
 .acts{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;margin:2.2em 0 0}
 .btn{display:inline-block;border:0;border-radius:2px;background:#fff;color:var(--navy);font:600 16px/1.2 Franklin,Arial,sans-serif;padding:15px 24px;text-decoration:none;cursor:pointer}.btn:hover{background:#dbe4eb}
 .band,.deep{display:grid;grid-template-columns:1fr 3fr;gap:28px 48px;padding:clamp(52px,6vw,88px) var(--side)}.band+.band{padding-top:0}
