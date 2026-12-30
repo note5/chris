@@ -100,7 +100,7 @@ export const skills = [
   {
     "name": "Embedded & IoT",
     "skills": [
-      "PCB design (KiCad, EasyEDA)",
+      "PCB design",
       "C/C++ and MicroPython",
       "LoRaWAN and MQTT"
     ]
