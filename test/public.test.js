@@ -42,6 +42,12 @@ test('titles are escaped and two posts cannot share an address', async () => {
   assert.equal((await s.call('POST', '/api/admin/posts', { cookie, json: { title: 'b', slug: 'a' } })).status, 409);
 });
 
+test('the contact form has its own page', async () => {
+  const s = site(), [home, contact] = await Promise.all(['/', '/contact'].map(async p => (await s.call('GET', p)).text()));
+  assert.deepEqual([home, contact].map(t => t.includes('action="/contact"')), [false, true]);
+  assert.ok(home.includes('href="/contact"'));
+});
+
 const send = (s, f) => s.call('POST', '/contact', { form: new URLSearchParams({ name: 'Ann', email: 'ann@example.com', subject: 'Hi', message: 'Hello', ...f }) });
 
 test('contact messages are saved and emailed; bots, bad input and floods are not', async () => {

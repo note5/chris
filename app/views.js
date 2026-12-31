@@ -83,7 +83,7 @@ ${head}
   <a class="logo" href="/"><img src="/favicon.svg" alt="Christopher Bartonjo, home" width="87" height="74"></a>
   <nav id="menu" popover aria-label="Main">
     <button class="menu" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Close menu"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
-    <a href="/blog">Blog</a><a href="/#work">Work</a><a href="/#experience">Experience</a><a href="/#skills">Skills</a><a href="/#contact">Contact</a>
+    <a href="/blog">Blog</a><a href="/#work">Work</a><a href="/#experience">Experience</a><a href="/#skills">Skills</a><a href="/contact">Contact</a>
   </nav>
   <button class="theme" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
   <button class="menu" type="button" popovertarget="menu" aria-label="Menu"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
@@ -91,7 +91,7 @@ ${head}
 <main id="main">${body}</main>
 <footer>
   <p>© ${new Date().getFullYear()} Christopher Bartonjo</p>
-  <p><a href="/ChristopherBartonjoResume.pdf">CV (PDF)</a> <a href="/feed.xml">RSS feed</a></p>
+  <p><a id="contact" href="/contact">Contact</a> <a href="/ChristopherBartonjoResume.pdf">CV (PDF)</a> <a href="/feed.xml">RSS feed</a></p>
 </footer>
 </body>
 </html>`;
@@ -132,7 +132,7 @@ export function home(posts, size) {
   </div>
   <div class="who">
     <p>I'm Christopher Bartonjo, a mechatronic engineer, full stack and AI developer. I design circuit boards and firmware, and build the software that uses their data.</p>
-    <p class="acts"><a href="#work">See my work</a><a href="#contact">Get in touch</a></p>
+    <p class="acts"><a href="#work">See my work</a><a href="/contact">Get in touch</a></p>
   </div>
 </section>
 
@@ -170,10 +170,13 @@ ${posts.length ? html`<section class="band" id="writing">
 <section class="band" id="skills">
   <h2>Skills</h2>
   <div class="skills">${skills.map(k => html`<div><h3>${k.name}</h3><ul>${k.skills.map(x => html`<li>${x}</li>`)}</ul></div>`)}</div>
-</section>
+</section>`);
+}
 
-<section class="deep" id="contact">
-  <h2>Contact</h2>
+export const contact = () => page({ title: 'Contact - Christopher Bartonjo', path: '/contact', description: 'Get in touch with Christopher Bartonjo about circuit boards, firmware, IoT platforms, AI, web and GIS work.' }, html`
+<section class="title full">
+  <h1>Contact</h1>
+  <p>Hardware, software or both. Tell me what you are working on.</p>
   <div class="cols">
     <form method="post" action="/contact">
       <label>Your name <input name="name" autocomplete="name" maxlength="120" required></label>
@@ -190,7 +193,6 @@ ${posts.length ? html`<section class="band" id="writing">
     </dl>
   </div>
 </section>`);
-}
 
 export const blog = posts => page({ title: 'Blog - Christopher Bartonjo', path: '/blog', description: 'Notes by Christopher Bartonjo on electronics, firmware, IoT and software.',
   head: jsonLd({ '@context': 'https://schema.org', '@type': 'Blog', name: 'Blog - Christopher Bartonjo', url: SITE + '/blog', author: me }) }, html`
@@ -218,5 +220,5 @@ ${posts.map(p => `<item><title>${xml(p.title)}</title><link>${SITE}/blog/${p.slu
 </channel></rss>`;
 
 export const sitemap = posts => `<?xml version="1.0" encoding="utf-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${SITE}/</loc></url><url><loc>${SITE}/blog</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${SITE}/</loc></url><url><loc>${SITE}/blog</loc></url><url><loc>${SITE}/contact</loc></url>
 ${posts.map(p => `<url><loc>${SITE}/blog/${p.slug}</loc><lastmod>${p.updated_at.slice(0, 10)}</lastmod></url>`).join('\n')}</urlset>`;

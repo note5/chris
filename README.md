@@ -30,7 +30,7 @@ https://ccb-technologies.co.ke/admin/content has one row per topic with the stat
 ## Contact messages
 
 They are always saved and shown in the admin page. The server's `/opt/ccb-site/.env` has the email account for sign-in codes
-(`EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USERNAME`, `EMAIL_PASSWORD`, `EMAIL_FROM`). Add `MAIL_TO=address` there to get contact messages by email too.
+(`EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USERNAME`, `EMAIL_PASSWORD`, `EMAIL_FROM`). `bash deploy/mail.sh` asks for the mailbox password and switches to info@ccb-technologies.co.ke. Add `MAIL_TO=address` there to get contact messages by email too.
 
 ## Change the site
 

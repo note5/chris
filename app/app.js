@@ -62,6 +62,7 @@ export function createApp({ db, dataDir, adminHost = null, secureCookie = true, 
   app.get('/sitemap.xml', c => c.body(view.sitemap(published()), 200, { 'Content-Type': 'application/xml; charset=utf-8' }));
 
   const perVisitor = limiter(5, 36e5), perDay = limiter(200, 864e5);
+  app.get('/contact', c => c.html(view.contact()));
   app.post('/contact', bodyLimit({ maxSize: 64 * 1024 }), async c => {
     const f = await c.req.parseBody();
     if (f.website) return c.redirect('/thanks', 303); // hidden field: only bots fill it
