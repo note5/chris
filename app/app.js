@@ -51,7 +51,7 @@ export function createApp({ db, dataDir, adminHost = null, secureCookie = true, 
   });
 
   // ----- public pages -----
-  app.get('/', c => c.html(view.home(published('LIMIT 3'))));
+  app.get('/', c => c.html(view.home(published('LIMIT 3'), size)));
   app.get('/blog', c => c.html(view.blog(published())));
   app.get('/blog/', c => c.redirect('/blog', 301));
   app.get('/blog/:slug', c => {

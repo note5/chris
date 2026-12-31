@@ -2,11 +2,10 @@ import { html, raw } from 'hono/html';
 import { Marked } from 'marked';
 import { beside, pictureAt } from './pictures.js';
 import { roles, projects, skills } from './content.js';
+import { without, fitted, SPAN, TOP } from './plug.js';
 
 const SITE = 'https://ccb-technologies.co.ke';
 const EMAIL = 'info@ccb-technologies.co.ke';
-// The lines of the logo, drawn large behind the opening
-const mark = raw('<svg class="mark" viewBox="60 28 86 72" aria-hidden="true"><path d="M145 39Q138 29 120 29H78a17.5 17.5 0 0 0 0 35h9M87 64h-9a17.5 17.5 0 0 0 0 35h42q18 0 25-10M99 85V29M99 43h20a10.5 10.5 0 0 1 0 21H99m20 0a10.5 10.5 0 0 1 0 21H99"/></svg>');
 const version = Date.now().toString(36); // new on every start, so a new stylesheet is never served from cache
 
 const date = iso => new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Africa/Nairobi' });
@@ -84,7 +83,7 @@ ${head}
   <a class="logo" href="/"><img src="/favicon.svg" alt="Christopher Bartonjo, home" width="87" height="74"></a>
   <nav id="menu" popover aria-label="Main">
     <button class="menu" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Close menu"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
-    <a href="/#work">Work</a><a href="/#experience">Experience</a><a href="/#skills">Skills</a><a href="/blog">Blog</a><a href="/#contact">Contact</a>
+    <a href="/blog">Blog</a><a href="/#work">Work</a><a href="/#experience">Experience</a><a href="/#skills">Skills</a><a href="/#contact">Contact</a>
   </nav>
   <button class="theme" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
   <button class="menu" type="button" popovertarget="menu" aria-label="Menu"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
@@ -101,18 +100,51 @@ ${head}
 const linked = (name, link) => link ? html`<a href="${link}" rel="noopener">${name}</a>` : name;
 const entry = (p, h) => html`<li><time datetime="${p.published_at}">${date(p.published_at)}</time><div><${h}><a href="/blog/${p.slug}">${p.title}</a></${h}><p>${p.summary}</p></div></li>`;
 
-export function home(posts) {
+const down = v => `${((TOP - v) / TOP * 100).toFixed(1)}%`;
+const trace = (name, { path, peak }) => html`<div class="trace ${name}"><svg viewBox="0 0 ${SPAN} ${TOP}" preserveAspectRatio="none" aria-hidden="true"><path d="${path}"/></svg></div>
+    <b class="peak ${name}" style="left:${(peak.t / SPAN * 100).toFixed(1)}%;top:${down(peak.v)}">${Math.round(peak.v)} V</b>`;
+const card = (p, size) => {
+  const pic = p.cover ?? firstPicture(p.body);
+  return html`<li>${pic ? html`<a class="shot" href="/blog/${p.slug}" tabindex="-1" aria-hidden="true">${raw(sized(`<img loading="lazy" src="${esc(pic)}" alt="">`, size))}</a>` : ''}<h3><a href="/blog/${p.slug}">${p.title}</a></h3><p>${p.summary}</p></li>`;
+};
+
+export function home(posts, size) {
   return page({
     title: 'Christopher Bartonjo - Mechatronic Engineer, Full Stack & AI', path: '/',
     description: 'Christopher Bartonjo, mechatronic engineer, full stack and AI developer. Circuit boards, firmware, IoT platforms, AI, web and GIS applications.',
     head: jsonLd({ '@context': 'https://schema.org', ...me, jobTitle: 'Mechatronic Engineer, Full Stack and AI Developer', email: EMAIL }),
   }, html`
-<section class="hero"><div class="copy">
-  <h1>Christopher Bartonjo</h1>
-  <p class="role">Mechatronic engineer, full stack and AI developer</p>
-  <p class="say">I design circuit boards and firmware, build the backends and dashboards that use their data, put AI models into production, and deliver GIS platforms for land and the environment.</p>
-  <p class="acts"><a class="btn" href="#contact">Get in touch</a><a href="/ChristopherBartonjoResume.pdf">Read my CV</a></p>
-  ${mark}</div></section>
+<section class="hero">
+  <div class="ask">
+    <h1>24&nbsp;V supply, 30&nbsp;V&nbsp;chip. Is&nbsp;it&nbsp;safe?</h1>
+    <p class="say">It looks safe on paper. Plug it in and watch the voltage at the chip.</p>
+  </div>
+  <div class="plug" data-step="0">
+    <div class="plot">
+      <p class="line limit" style="top:${down(30)}">30 V, the chip dies above this</p>
+      <p class="line" style="top:${down(24)}">24 V supply</p>
+      ${trace('bare', without)}
+      ${trace('fixed', fitted)}
+    </div>
+    <p class="scale">Voltage at the chip in the first ${SPAN} millionths of a second. Simulated.</p>
+    <p class="told" aria-live="polite"></p>
+    <p class="acts"><button class="btn" type="button" data-umami-event="Plug it in">Plug it in</button><a href="/blog/why-plugging-in-24v-can-kill-a-chip">Why this happens</a></p>
+  </div>
+  <div class="who">
+    <p>I'm Christopher Bartonjo, a mechatronic engineer, full stack and AI developer. I design circuit boards and firmware, and build the software that uses their data.</p>
+    <p class="acts"><a href="#work">See my work</a><a href="#contact">Get in touch</a></p>
+  </div>
+</section>
+
+${posts.length ? html`<section class="band" id="writing">
+  <h2>From the blog</h2>
+  <div><ul class="cards">${posts.map(p => card(p, size))}</ul><p class="after"><a href="/blog">All posts</a></p></div>
+</section>` : ''}
+
+<section class="band" id="work">
+  <h2>Selected work</h2>
+  <ul class="rows work">${projects.map(p => html`<li><div><h3>${linked(p.name, p.link)}</h3><p class="note">${p.year}</p></div><p>${p.description}</p><p class="note">${p.technologies.join(', ')}</p></li>`)}</ul>
+</section>
 
 <section class="band" id="about">
   <h2>About</h2>
@@ -127,11 +159,6 @@ export function home(posts) {
   </div>
 </section>
 
-<section class="band" id="work">
-  <h2>Selected work</h2>
-  <ul class="rows work">${projects.map(p => html`<li><div><h3>${linked(p.name, p.link)}</h3><p class="note">${p.year}</p></div><p>${p.description}</p><p class="note">${p.technologies.join(', ')}</p></li>`)}</ul>
-</section>
-
 <section class="band" id="experience">
   <h2>Experience</h2>
   <div>
@@ -144,11 +171,6 @@ export function home(posts) {
   <h2>Skills</h2>
   <div class="skills">${skills.map(k => html`<div><h3>${k.name}</h3><ul>${k.skills.map(x => html`<li>${x}</li>`)}</ul></div>`)}</div>
 </section>
-
-${posts.length ? html`<section class="band" id="writing">
-  <h2>Blog</h2>
-  <div><ul class="rows posts">${posts.map(p => entry(p, 'h3'))}</ul><p class="after"><a href="/blog">All posts</a></p></div>
-</section>` : ''}
 
 <section class="deep" id="contact">
   <h2>Contact</h2>
