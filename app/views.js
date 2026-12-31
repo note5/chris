@@ -4,7 +4,7 @@ import { beside, pictureAt } from './pictures.js';
 import { roles, projects, skills } from './content.js';
 
 const SITE = 'https://ccb-technologies.co.ke';
-const EMAIL = 'christopherbartonjo@gmail.com';
+const EMAIL = 'info@ccb-technologies.co.ke';
 // The lines of the logo, drawn large behind the opening
 const mark = raw('<svg class="mark" viewBox="60 28 86 72" aria-hidden="true"><path d="M145 39Q138 29 120 29H78a17.5 17.5 0 0 0 0 35h9M87 64h-9a17.5 17.5 0 0 0 0 35h42q18 0 25-10M99 85V29M99 43h20a10.5 10.5 0 0 1 0 21H99m20 0a10.5 10.5 0 0 1 0 21H99"/></svg>');
 const version = Date.now().toString(36); // new on every start, so a new stylesheet is never served from cache
@@ -163,7 +163,7 @@ ${posts.length ? html`<section class="band" id="writing">
     </form>
     <dl>
       <div><dt>Email</dt><dd><a href="mailto:${EMAIL}">${EMAIL}</a></dd></div>
-      <div><dt>Phone</dt><dd><a href="tel:+254724517084">+254 724 517 084</a></dd></div>
+      <div><dt>Phone</dt><dd><a href="tel:+254736421775">+254 736 421 775</a></dd></div>
       <div><dt>GitHub</dt><dd><a href="https://github.com/note5" rel="me noopener">github.com/note5</a></dd></div>
     </dl>
   </div>
