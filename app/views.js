@@ -1,7 +1,7 @@
 import { html, raw } from 'hono/html';
 import { Marked } from 'marked';
 import { beside, pictureAt } from './pictures.js';
-import { roles, projects, skills } from './content.js';
+import { roles, skills } from './content.js';
 import { without, fitted, SPAN, TOP } from './plug.js';
 
 const SITE = 'https://ccb-technologies.co.ke';
@@ -83,7 +83,7 @@ ${head}
   <a class="logo" href="/"><img src="/favicon.svg" alt="Christopher Bartonjo, home" width="87" height="74"></a>
   <nav id="menu" popover aria-label="Main">
     <button class="menu" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Close menu"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
-    <a href="/blog">Blog</a><a href="/#work">Work</a><a href="/#experience">Experience</a><a href="/#skills">Skills</a><a href="/contact">Contact</a>
+    <a href="/blog">Blog</a><a href="/#about">About</a><a href="/#experience">Experience</a><a href="/#skills">Skills</a><a href="/contact">Contact</a>
   </nav>
   <button class="theme" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
   <button class="menu" type="button" popovertarget="menu" aria-label="Menu"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
@@ -97,7 +97,6 @@ ${head}
 </html>`;
 }
 
-const linked = (name, link) => link ? html`<a href="${link}" rel="noopener">${name}</a>` : name;
 const entry = (p, h) => html`<li><time datetime="${p.published_at}">${date(p.published_at)}</time><div><${h}><a href="/blog/${p.slug}">${p.title}</a></${h}><p>${p.summary}</p></div></li>`;
 
 const down = v => `${((TOP - v) / TOP * 100).toFixed(1)}%`;
@@ -111,15 +110,18 @@ const card = (p, size) => {
 export function home(posts, size) {
   return page({
     title: 'Christopher Bartonjo - Mechatronic Engineer, Full Stack & AI', path: '/',
-    description: 'Christopher Bartonjo, mechatronic engineer, full stack and AI developer. Circuit boards, firmware, IoT platforms, AI, web and GIS applications.',
+    description: 'Christopher Bartonjo, mechatronic engineer, full stack and AI developer. Smart metering (AMI), IoT, circuit boards, firmware, web and GIS applications.',
     head: jsonLd({ '@context': 'https://schema.org', ...me, jobTitle: 'Mechatronic Engineer, Full Stack and AI Developer', email: EMAIL }),
   }, html`
 <section class="hero">
-  <div class="ask">
-    <h1>24&nbsp;V supply, 30&nbsp;V&nbsp;chip. Is&nbsp;it&nbsp;safe?</h1>
-    <p class="say">It looks safe on paper. Then you plug in the cable and the voltage jumps.</p>
+  <div>
+    <h1>Smart metering and IoT, from the circuit board to the platform</h1>
+    <p class="say">I'm Christopher Bartonjo, a mechatronic engineer, full stack and AI developer. I design smart meters and IoT devices, write their firmware, and build the AMI platform that reads and controls them.</p>
+    <p class="acts"><a class="btn" href="/contact">Get in touch</a><a href="/blog">Read the blog</a></p>
   </div>
   <div class="plug" data-step="0">
+    <h2>24&nbsp;V supply, 30&nbsp;V chip. Is it safe?</h2>
+    <p class="fine">On paper, yes. Then you plug in the cable.</p>
     <div class="plot">
       <p class="line limit" style="top:${down(30)}">30 V, the chip dies above this</p>
       <p class="line" style="top:${down(24)}">24 V supply</p>
@@ -128,11 +130,7 @@ export function home(posts, size) {
     </div>
     <p class="scale">Voltage at the chip in the first ${SPAN} millionths of a second after plugging in. Simulated.</p>
     <p class="told" aria-live="polite"></p>
-    <p class="acts"><button class="btn" type="button" data-umami-event="Add one capacitor" disabled>Add one capacitor</button><a href="/blog/why-plugging-in-24v-can-kill-a-chip">Why this happens</a></p>
-  </div>
-  <div class="who">
-    <p>I'm Christopher Bartonjo, a mechatronic engineer, full stack and AI developer. I design circuit boards and firmware, and build the software that uses their data.</p>
-    <p class="acts"><a href="#work">See my work</a><a href="/contact">Get in touch</a></p>
+    <p class="acts"><button class="btn line-btn" type="button" data-umami-event="Add one capacitor" disabled>Add one capacitor</button><a href="/blog/why-plugging-in-24v-can-kill-a-chip">Why this happens</a></p>
   </div>
 </section>
 
@@ -141,16 +139,11 @@ ${posts.length ? html`<section class="band" id="writing">
   <div><ul class="cards">${posts.map(p => card(p, size))}</ul><p class="after"><a href="/blog">All posts</a></p></div>
 </section>` : ''}
 
-<section class="band" id="work">
-  <h2>Selected work</h2>
-  <ul class="rows work">${projects.map(p => html`<li><h3>${linked(p.name, p.link)}</h3><p>${p.description}</p><p class="note">${p.technologies.join(', ')}</p></li>`)}</ul>
-</section>
-
 <section class="band" id="about">
   <h2>About</h2>
   <div class="cols">
     <div>
-      <p>My work covers embedded electronics, IoT infrastructure, and web and GIS applications, from the circuit board and its firmware to the platform people use every day.</p>
+      <p>My work covers smart metering (AMI), IoT, embedded electronics, and web and GIS applications, from the circuit board and its firmware to the platform people use every day.</p>
       <p>I run an independent engineering consultancy and take on hardware, software, or both.</p>
     </div>
     <dl>

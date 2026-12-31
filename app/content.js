@@ -26,73 +26,11 @@ export const roles = [
   }
 ];
 
-export const projects = [
-  {
-    "name": "Smart Metering (AMI)",
-    "description": "Smart meters with their own hardware and firmware, and the platform for remote reading, monitoring and control.",
-    "technologies": [
-      "PCB Design",
-      "Firmware",
-      "AMI"
-    ],
-    "link": "https://metrotelinc.io/"
-  },
-  {
-    "name": "Africa Minigrids Data Platform",
-    "description": "National and regional platforms for mini grid data, with synchronization and energy access dashboards.",
-    "technologies": [
-      "Ruby on Rails",
-      "Dashboards",
-      "Data"
-    ],
-    "link": "https://africaminigrids.org/"
-  },
-  {
-    "name": "Weighing Scale Anti-tamper Device",
-    "description": "Detects tampering on scales and indicators and reports by telemetry. Type approved by Weights and Measures.",
-    "technologies": [
-      "Electronics",
-      "Firmware",
-      "Telemetry"
-    ],
-    "link": null
-  },
-  {
-    "name": "LIMS for Wajir County",
-    "description": "Land Information Management System for parcel registration, transfers, land rates and planning.",
-    "technologies": [
-      "Vue.js",
-      "Leaflet",
-      "GIS"
-    ],
-    "link": null
-  },
-  {
-    "name": "Tea Vending Payments",
-    "description": "RFID authorization and M-PESA payment module for a tea vending machine, using the MDB vending protocol.",
-    "technologies": [
-      "RFID",
-      "M-PESA",
-      "MDB"
-    ],
-    "link": null
-  },
-  {
-    "name": "MISLAND",
-    "description": "GIS web system that uses satellite imagery for land degradation analysis.",
-    "technologies": [
-      "Vue.js",
-      "GIS",
-      "Remote Sensing"
-    ],
-    "link": "https://misland.oss-online.org/"
-  }
-];
-
 export const skills = [
   {
     "name": "Embedded & IoT",
     "skills": [
+      "Smart metering (AMI)",
       "PCB design",
       "C/C++ and MicroPython",
       "LoRaWAN and MQTT"
