@@ -117,7 +117,7 @@ export function home(posts, size) {
 <section class="hero">
   <div class="ask">
     <h1>24&nbsp;V supply, 30&nbsp;V&nbsp;chip. Is&nbsp;it&nbsp;safe?</h1>
-    <p class="say">It looks safe on paper. Plug it in and watch the voltage at the chip.</p>
+    <p class="say">It looks safe on paper. Then you plug in the cable and the voltage jumps.</p>
   </div>
   <div class="plug" data-step="0">
     <div class="plot">
@@ -126,9 +126,9 @@ export function home(posts, size) {
       ${trace('bare', without)}
       ${trace('fixed', fitted)}
     </div>
-    <p class="scale">Voltage at the chip in the first ${SPAN} millionths of a second. Simulated.</p>
+    <p class="scale">Voltage at the chip in the first ${SPAN} millionths of a second after plugging in. Simulated.</p>
     <p class="told" aria-live="polite"></p>
-    <p class="acts"><button class="btn" type="button" data-umami-event="Plug it in">Plug it in</button><a href="/blog/why-plugging-in-24v-can-kill-a-chip">Why this happens</a></p>
+    <p class="acts"><button class="btn" type="button" data-umami-event="Add one capacitor" disabled>Add one capacitor</button><a href="/blog/why-plugging-in-24v-can-kill-a-chip">Why this happens</a></p>
   </div>
   <div class="who">
     <p>I'm Christopher Bartonjo, a mechatronic engineer, full stack and AI developer. I design circuit boards and firmware, and build the software that uses their data.</p>
