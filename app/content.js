@@ -2,32 +2,26 @@
 export const roles = [
   {
     "title": "Director & Co-founder",
-    "period": "Oct 2025 - Present",
     "description": "Co-founded an engineering company delivering IoT and software solutions. I design its smart meters and the platform behind them."
   },
   {
     "title": "Full Stack Developer",
-    "period": "Dec 2025 - Present",
     "description": "Built a mini grid data platform in Ruby on Rails, as an engine on the open source Prospect app, with country and regional instances."
   },
   {
     "title": "IoT Consultant, then Director",
-    "period": "Nov 2024 - Present",
     "description": "Designed an anti-tamper device for weighing scales that obtained type approval."
   },
   {
     "title": "GIS Full Stack Developer",
-    "period": "Dec 2024 - Aug 2025",
     "description": "Lead developer for a county land information management system."
   },
   {
     "title": "Full Stack & Mobile Developer",
-    "period": "Apr 2022 - Dec 2023",
     "description": "Built a ride-sharing platform: three Android apps, the backend and an admin dashboard."
   },
   {
     "title": "Mechatronics / IoT Engineer",
-    "period": "Nov 2017 - Dec 2020",
     "description": "Circuit design, firmware, data ingestion and dashboards for IoT devices."
   }
 ];
@@ -41,7 +35,6 @@ export const projects = [
       "Firmware",
       "AMI"
     ],
-    "year": "2026",
     "link": "https://metrotelinc.io/"
   },
   {
@@ -52,7 +45,6 @@ export const projects = [
       "Dashboards",
       "Data"
     ],
-    "year": "2025 - Present",
     "link": "https://africaminigrids.org/"
   },
   {
@@ -63,7 +55,6 @@ export const projects = [
       "Firmware",
       "Telemetry"
     ],
-    "year": "2024 - Present",
     "link": null
   },
   {
@@ -74,7 +65,6 @@ export const projects = [
       "Leaflet",
       "GIS"
     ],
-    "year": "2025",
     "link": null
   },
   {
@@ -85,7 +75,6 @@ export const projects = [
       "M-PESA",
       "MDB"
     ],
-    "year": "2023 - Present",
     "link": null
   },
   {
@@ -96,7 +85,6 @@ export const projects = [
       "GIS",
       "Remote Sensing"
     ],
-    "year": "2021 - Present",
     "link": "https://misland.oss-online.org/"
   }
 ];

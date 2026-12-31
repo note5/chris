@@ -143,7 +143,7 @@ ${posts.length ? html`<section class="band" id="writing">
 
 <section class="band" id="work">
   <h2>Selected work</h2>
-  <ul class="rows work">${projects.map(p => html`<li><div><h3>${linked(p.name, p.link)}</h3><p class="note">${p.year}</p></div><p>${p.description}</p><p class="note">${p.technologies.join(', ')}</p></li>`)}</ul>
+  <ul class="rows work">${projects.map(p => html`<li><h3>${linked(p.name, p.link)}</h3><p>${p.description}</p><p class="note">${p.technologies.join(', ')}</p></li>`)}</ul>
 </section>
 
 <section class="band" id="about">
@@ -162,7 +162,7 @@ ${posts.length ? html`<section class="band" id="writing">
 <section class="band" id="experience">
   <h2>Experience</h2>
   <div>
-    <ol class="rows roles">${roles.map(r => html`<li><p class="note">${r.period}</p><div><h3>${r.title}</h3><p>${r.description}</p></div></li>`)}</ol>
+    <ol class="rows roles">${roles.map(r => html`<li><h3>${r.title}</h3><p>${r.description}</p></li>`)}</ol>
     <p class="after">You can also <a href="/ChristopherBartonjoResume.pdf">read my CV</a> as a PDF.</p>
   </div>
 </section>
